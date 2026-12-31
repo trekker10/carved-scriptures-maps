@@ -1,0 +1,5 @@
+// Bonus scenes from outside the New Testament.
+function steppedTemple(b,s=1){for(let i=0;i<4;i++){b.box(0,i*.62,0,5.4-i*1.05,.64,3.3-i*.55,i%2?'#cbb893':'#d6c49e',{taper:.96});b.box(0,i*.62+.56,0,5.42-i*1.05,.09,3.32-i*.55,'#b89f74',{taper:.985})}
+ for(let i=0;i<13;i++)b.box(0,i*.193,2.05-i*.115,1.25,.2,.5,'#e0d0ac',{j:.05});for(const g of[-1,1])for(let i=0;i<5;i++)b.box(g*.78,0,1.95-i*.3,.24,.62+i*.5,.42,'#c4ad80');
+ b.box(0,2.48,-.1,1.9,1.15,1.0,'#e6d8b6');b.box(0,2.48,.41,.5,.85,.04,'#5b3f28');b.box(0,3.63,-.1,2.15,.13,1.22,'#b98d4a');b.box(0,3.76,-.1,1.6,.26,.8,'#dccba4');for(const g of[-1,1]){b.box(g*.72,2.48,.43,.2,1.1,.08,'#f0e5c9')}}
+function broadTree(b,x,y,z,s,seed,leaf='#5c7a45'){const r=rng(seed);b.at(x,y,z,()=>{b.loft([{y:0,rx:.55,rz:.5,sh:.7},{y:.35,rx:.3},{y:1.3,rx:.22},{y:2.7,rx:.18}],'#84694a',{seg:12,fold:.22,nf:4});for(let i=0;i<8;i++){const a=i*.785+r()*.4,q=.9+r()*.6,e=[Math.cos(a)*q,3.2+r()*.6,Math.sin(a)*q];b.tube([[0,2.4,0],[e[0]*.5,2.9,e[2]*.5],e],[.13,.09,.05],'#84694a',{seg:6});for(let k=0;k<3;k++)b.ball(e[0]+(r()-.5)*.8,e[1]+(r()-.2)*.5,e[2]+(r()-.5)*.8,.6+r()*.25,.3+r()*.15,.6+r()*.2,leaf,{seg:9,rows:5,rough:.3,j:.13})}},r()*6,s)}
