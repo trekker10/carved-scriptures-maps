@@ -31,13 +31,21 @@ function gethsemane(){const b=new Build(),band=new Build(),zz=new Build(),R=8.6;
   light:{sun:[-.62,.72,.42],sunC:[.62,.78,1.1],sky:[.13,.18,.3],gnd:[.07,.065,.085],pt:[-1.9,2.5,2.6],ptC:[2.0,1.5,.92],fog:hex2('#0f1c2a'),bg:['#29455a','#0c1621'],par:[2.6,.42,.008,4.6],center:[0,1,0],radius:10.5}}}
 
 function setStorm(){const b=new Build(),wv=new Build(),sp=new Build(),sh=new Build(),torn=new Build(),crew=new Build(),R=8.8;sceneBase(b,R);
+ // the ship lies turned by half a radian; these measure the water from the ship itself
+ const lc=(x,z)=>[x*Math.cos(.5)-z*Math.sin(.5),x*Math.sin(.5)+z*Math.cos(.5)],hw=t=>1.18*Math.pow(Math.max(0,1-Math.pow(Math.abs(t),2.6)),.62)+.03;
+ // how far the water at height h must give way for a hull riding at y0
+ const press=(x,z,h,y0)=>{const[lx,lz]=lc(x,z),t=Math.abs(lz/4),k=.1+.62*Math.pow(t,2.6)+y0-.12;return Math.max(0,h-k)*(1-sstep(.66,.92,Math.abs(lx)/hw(Math.min(t,1))))*(1-sstep(.9,.98,t))};
  const sea=(x,z)=>{const q=clamp((R-Math.hypot(x,z))*1.2,0,1);let h=0;for(const[a,f,k,p]of[[.8,.62,.35,1.1],[.42,1.05,-.8,2.3],[.2,1.9,1.4,.4]]){const s=Math.sin((x*Math.cos(k)+z*Math.sin(k))*f*1.25+p+noise(x*.35,z*.35)*2.2);h+=a*(Math.pow((s+1)/2,2.1)*2-.72)}
-  const d=Math.hypot(x/1.9,z/4.6);h=lerp(Math.min(h,.35)-.25,h,sstep(.75,1.5,d));return h*q*.92+.25};
- wv.disc(R,64,150,(x,z,r)=>{const h=sea(x,z),d=Math.hypot(x/1.5,z/4.3),fo=clamp(sstep(1.0,1.5,h+(noise(x*3,z*3)-.5)*.75)+(1-sstep(1.02,1.22,d+(noise(x*3,z*3)-.5)*.3))*.42,0,1);return[r>R-.05?-.22:h,V.mix(mixC('#1f4650','#4b8488',(h+.35)*.72),hex('#dfe4d4'),fo*.9)]});
+  const[lx,lz]=lc(x,z);h=lerp(.3+.5*Math.pow(Math.min(1.1,Math.abs(lz/4)),2.6)+clamp(h,-.5,.6)*.14,h,sstep(1.05,1.8,Math.hypot(lx/1.5,lz/4.5)));
+  // the hull presses down into it
+  h-=press(x,z,h*.92+.25,-.1);return h*q*.92+.25};
+ wv.disc(R,64,150,(x,z,r)=>{const h=sea(x,z),[lx,lz]=lc(x,z),d=Math.hypot(lx/1.4,lz/4.2),fo=clamp(sstep(1.0,1.5,h+(noise(x*3,z*3)-.5)*.75)+(1-sstep(.98,1.16,d+(noise(x*3,z*3)-.5)*.3))*.42,0,1);return[r>R-.05?-.22:h,V.mix(mixC('#1f4650','#4b8488',(h+.35)*.72),hex('#dfe4d4'),fo*.9)]});
  // curling crests
  const r=rng(8);for(const[a,q,s,t]of[[2.05,5.6,1.25,.4],[4.35,5.7,1.15,-.5],[5.3,6.6,.85,.2],[1.05,6.6,.95,.1],[3.3,6.9,.8,0]]){const x=Math.sin(a)*q,z=Math.cos(a)*q;wv.at(x,sea(x,z)-.55,z,()=>{const n=wv.n,N=18,K=9;for(let i=0;i<=N;i++){const u=i/N*2-1,w=Math.pow(1-u*u,.7);for(let k=0;k<=K;k++){const v=k/K,an=v*3.5,rr=1.0*w;const zz=-.9*(1-v)*w+Math.sin(an)*rr*.42*v+.35*v,yy=.15+Math.min(v*1.7,1)*1.25*w+Math.cos(an)*-.22*w*v;wv.v(u*2.1,yy,zz,V.mix(mixC('#24505a','#5b9493',v),hex('#eef0e2'),sstep(.62,.95,v+(r()-.5)*.25)))}}
    for(let i=0;i<N;i++)for(let k=0;k<K;k++){const c=n+i*(K+1)+k;wv.i.push(c,c+1,c+K+2,c,c+K+2,c+K+1)}for(let i=0;i<16;i++)wv.ball((r()-.5)*3,1.05+r()*.5,.35+r()*.5,.05+r()*.05,.05+r()*.04,.05+r()*.05,'#eef0e2',{seg:6,rows:4})},a+Math.PI+t,s)}
  boat(sh);
+ // boards underfoot, so no water shows inside
+ {const n=sh.n,N=22,y=.5;for(let i=0;i<=N;i++){const t=(i/N*2-1)*.8,p=Math.pow(Math.abs(t),2.6),k=.1+.62*p,g=1.02+.62*Math.pow(Math.abs(t),2.4),h=clamp((y-k)/(g-k),0,1),a=h<.03?h/.03*.32:h<.25?lerp(.32,.76,(h-.03)/.22):lerp(.76,.97,(h-.25)/.37),w=Math.max(.02,a*(hw(t)-.06));for(const q of[-1,1])sh.v(q*w,y,t*4,hex(i%2?'#9a6c42':'#a8794c'))}for(let i=0;i<N;i++){const c=n+i*2;sh.i.push(c,c+2,c+3,c,c+3,c+1)}}
   // torn sail streaming from the leaning mast
   {const n=torn.n,N=12,K=9;for(let i=0;i<=N;i++)for(let k=0;k<=K;k++){const u=i/N,v=k/K,w=2.5*(1-.22*v);torn.v(lerp(-w*.55,w*.5,u)+v*.55,4.55-v*(2.0+.35*Math.sin(u*17)*(v>.9?1:0)),.45+Math.sin(u*Math.PI)*.75*Math.sin(v*2.3+.3)+Math.sin(u*9+v*4)*.06,hex(u>.45&&u<.55?'#b9a37c':'#d3bf95'),.88+.12*Math.cos(u*22))}for(let i=0;i<N;i++)for(let k=0;k<K;k++){if((i===8&&k>4)||(i===3&&k>6))continue;const c=n+i*(K+1)+k;torn.i.push(c,c+1,c+K+2,c,c+K+2,c+K+1)}
    torn.tube([[-1.5,4.45,.38],[0,4.62,.36],[1.45,4.72,.38]],[.05,.07,.045],'#7a5030',{seg:6});for(const g of[[-1.0,1.05,2.9],[1.0,1.05,2.9],[-1.12,1.05,-1.6],[1.12,1.05,-1.6]])sh.tube([[.03,4.5,.35],g],[.016,.016],'#c0a878',{seg:4});torn.tube([[.0,2.55,.5],[.55,1.8,.9],[.9,1.2,.6]],[.018,.018,.018],'#c0a878',{seg:4})}
@@ -54,12 +62,12 @@ function setStorm(){const b=new Build(),wv=new Build(),sp=new Build(),sh=new Bui
   D.forEach(([x,z,f,p,o],i)=>person(crew,x*.76,.44+(p==='kneel'?.24:0)+Math.max(0,Math.abs(z)-2)*.16,z,f,{pose:p,robe:c[i],mantle:M[i]||undefined,hair:['#4b3626','#3a281c','#7a6a58','#5a4230'][i%4],...o,s:1.0}));
   sh.tube([[-1.05,1.15,-2.3],[-2.2,.3,-3.6],[-2.5,-.35,-4.0]],[.045,.045,.05],'#7a5030',{seg:6});sh.tube([[1.0,1.2,1.7],[2.5,.35,2.5]],[.045,.04],'#7a5030',{seg:6});
  // spray
- for(let i=0;i<70;i++){const a=r()*6.283,q=2.0+r()*1.2,x=Math.sin(a)*q*.75,z=Math.cos(a)*q*1.9;sp.ball(x,sea(x,z)+.25+r()*.9,z,.03+r()*.05,.03+r()*.05,.03+r()*.05,'#eef0e2',{seg:5,rows:3})}
+ for(let i=0;i<70;i++){const a=r()*6.283,q=2.0+r()*1.2,X=Math.sin(a)*q*.85,Z=Math.cos(a)*q*1.8,x=X*Math.cos(.5)+Z*Math.sin(.5),z=-X*Math.sin(.5)+Z*Math.cos(.5);sp.ball(x,sea(x,z)+.25+r()*.9,z,.03+r()*.05,.03+r()*.05,.03+r()*.05,'#eef0e2',{seg:5,rows:3})}
  // carved clouds behind the boat
  const k=new Build();k.r=rng(14);const cl=(x,y,z,s,c)=>{0;for(let i=0;i<9;i++){const u=i/8*2-1;k.ball(x+u*1.9*s,y+(.5-Math.abs(u)*.45)*s*(.5+k.r()*.9),z+(k.r()-.5)*.5*s,.72*s*(1-.35*Math.abs(u)),.5*s,.5*s,c,{seg:11,rows:7,rough:.1})}k.ball(x,y-.05*s,z,2.3*s,.22*s,.5*s,c,{seg:14,rows:5,rough:.08})};
- cl(-4.7,5.9,-5.2,1.15,'#59676c');cl(4.6,6.3,-5.0,1.2,'#4d5b62');cl(.4,7.3,-6.6,.95,'#6b777a');cl(6.9,4.9,-2.6,.7,'#5f6c70');cl(-7.0,4.8,-2.2,.72,'#66726f');
- // a shaft of gilt rays where the sky opens
- for(let i=0;i<9;i++){const a=(i-4)*.13;k.tube([[-1.7+Math.sin(a)*1.1,6.7-Math.cos(a)*.6,-5.9],[-1.7+Math.sin(a)*(3+(i%2)*.7),6.7-Math.cos(a)*(2.6+(i%2)*.7),-5.6]],[.05,.012],'#d6a548',{seg:5,glow:.55})}
- return{wv,sp,sh,torn,crew,k,parts:[{b}],cam:{t:[0,2.6,-.2],yaw:48,pitch:.17,dist:22.5},R,
+ cl(-4.7,5.9,-5.2,1.15,'#59676c');cl(4.6,6.3,-5.0,1.2,'#4d5b62');cl(.4,7.3,-6.6,.95,'#6b777a');cl(6.6,5.6,-7.0,.7,'#5f6c70');cl(-7.0,4.8,-2.2,.72,'#66726f');
+ // gilt rays falling from the underside of the nearest cloud
+ for(let i=-4;i<=4;i++){const x=-4.7+i*.3,o=i*.27,l=2.1+(i&1?0:.75);k.tube([[x,5.72,-5.2],[x+o*.62,5.72-l,-5.2-o*.78]],[.055,.012],'#d6a548',{seg:5,glow:.55})}
+ return{press,wv,sp,sh,torn,crew,k,parts:[{b}],cam:{t:[0,2.6,-.2],yaw:48,pitch:.17,dist:22.5},R,
   light:{sun:[.55,.8,.62],sunC:[1.35,1.25,1.02],sky:[.32,.4,.43],gnd:[.14,.2,.21],pt:[-1.6,4.2,-1.2],ptC:[2.6,1.9,1.0],fog:hex2('#24383d'),bg:['#5d7a7c','#16262b'],par:[2.4,.38,.006,5.2],center:[0,2,0],radius:11}}}
 const SCENES={};
