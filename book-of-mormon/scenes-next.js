@@ -20,6 +20,17 @@ SCENES['lehis-dream-of-the-tree-of-life']=()=>{const b=new Build(),R=9.4;sceneBa
  // Lehi and his family
  const P=(x,z,ry,o)=>nephite(b,x,gy(x,z),z,ry,{plain:1,...o});P(1.35,.35,-.2,{...LEHI,s:1.14,R:[-.46,1.45,.36],L:[.2,1.18,.4]});b.ball(1.35+Math.cos(-.2)*.23+Math.sin(-.2)*.48,gy(1.35,.35)+1.42,.35-Math.sin(-.2)*.23+Math.cos(-.2)*.48,.085,.09,.085,'#fffbea',{seg:7,rows:5,glow:.92,j:0});
  P(3.55,.75,-2.7,{...SARIAH,s:1.02,R:[-.08,1.3,.26],L:[.1,1.1,.3]});P(4.55,.1,-2.2,{...SAM,s:1.06,R:[-.3,1.78,.2],L:[.12,1.1,.3],nod:-.2});P(2.45,.75,2.9,{...NEPHI1,R:[-.08,1.34,.25],L:[.14,1.12,.32]});
+ // others who have come to the tree: they gather close, look up, and eat
+ const eat=(x,z,t,o,...F)=>{const ry=Math.atan2(TX-x,TZ-z)+t;P(x,z,ry,o);b.at(x,gy(x,z),z,()=>{for(const[u,v,w]of F)b.ball(u,v,w,.085/(o.s||1),.09/(o.s||1),.085/(o.s||1),'#fffbea',{seg:7,rows:5,glow:.92,j:0})},ry,o.s||1)};
+ eat(5.15,-1.25,.25,{robe:'#6d7a4a',mantle:'#d8c49a',hair:'#2e2119',beard:true,skin:SKINS[2],s:1.08,R:[-.24,1.9,.24],L:[.18,1.1,.3],nod:-.42},[-.24,2.0,.26]);
+ eat(5.05,-2.7,-.2,{robe:'#b9694a',veil:'#e2d4b2',beard:false,hair:'#3a281c',skin:SKINS[4],s:1.0,R:[-.07,1.4,.25],L:[.16,1.1,.3],nod:-.12},[-.06,1.47,.29]);
+ eat(5.95,.05,-.1,{robe:'#4f7f78',hair:'#6d6152',beard:true,mantle:'#a08a63',skin:SKINS[0],s:1.06,R:[-.34,1.5,.34],L:[.36,1.56,.32],nod:-.44});
+ eat(1.35,-1.35,-.15,{robe:'#a08a63',mantle:'#6f8290',hair:'#33241a',beard:true,skin:SKINS[5],s:1.06,R:[-.2,1.88,.26],L:[.3,1.3,.34],nod:-.4},[-.2,1.98,.28]);
+ eat(7.0,-.95,.35,{robe:'#8a9a5a',veil:'#c98f5a',beard:false,hair:'#2e2119',skin:SKINS[1],s:1.0,R:[-.2,.98,.44],L:[.1,1.08,.32],nod:.24},[-.2,1.06,.5]);
+ eat(1.5,-2.45,.1,{robe:'#8a6b5a',veil:'#cbb98e',beard:false,hair:'#3a281c',skin:SKINS[3],s:.99,R:[-.1,1.36,.26],L:[.12,1.3,.26],nod:-.3},[0,1.44,.3]);
+ // and two children
+ eat(5.85,-.75,.3,{robe:'#c9a45a',hair:'#33241a',beard:false,skin:SKINS[1],s:.64,R:[-.2,1.62,.36],L:[.24,1.5,.34],nod:-.42});
+ eat(4.1,-.05,-.1,{robe:'#6f8290',hair:'#2e2119',beard:false,skin:SKINS[4],s:.58,R:[-.1,1.34,.28],L:[.1,1.34,.28],nod:-.3},[0,1.42,.34]);
  // Laman and Lemuel, who would not come
  P(.95,-3.7,-2.5,{robe:'#7a4a38',mantle:'#4a4038',hair:'#2e2119',skin:'#b07f58',R:[-.1,1.12,.2],L:[.1,1.16,.22],nod:.12});P(1.7,-4.3,-2.8,{robe:'#58624a',mantle:'#6d5138',hair:'#33241a',skin:'#9c6b45',R:[-.34,1.2,.3],L:[.2,.95,.1]});
  // those who hold to the rod, and those who lose their way
