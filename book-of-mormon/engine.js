@@ -49,11 +49,20 @@ class Build{
  ball(x,y,z,rx,ry,rz,c,{seg=9,rows=6,rough=0,glow=0,j=.05}={}){c=this.col(c,j);const b=this.n;
   for(let q=0;q<=rows;q++){const t=q/rows*Math.PI;for(let s=0;s<seg;s++){const a=s/seg*6.2832,k=1+rough*(this.r()-.5);this.v(x+Math.sin(t)*Math.sin(a)*rx*k,y+Math.cos(t)*ry*k,z+Math.sin(t)*Math.cos(a)*rz*k,c,glow?1:.78+.22*(1-q/rows),glow)}}
   for(let q=0;q<rows;q++)for(let s=0;s<seg;s++){const u=b+q*seg+s,w=b+q*seg+(s+1)%seg;this.i.push(u,w,w+seg,u,w+seg,u+seg)}}
+ // a grid whose points slide onto the waterline, so shores run smooth instead of in steps. wet(x,z) tells water from land
+ shore(P,nx,nz,wrap,f,wet,mask){const W=nx+(wrap?0:1),at=(i,j)=>j*W+(wrap?(i+W)%W:i),w=P.map(p=>wet(p[0],p[1])),s=w.map(q=>q?1:-1),Q=P.map(p=>p),dry=[],wat=[];
+  for(let j=wrap?1:0;j<=nz;j++)for(let i=0;i<W;i++){const k=at(i,j),p=P[k],hit=[null,null];
+   for(const[a,b,ax]of[[i-1,j,0],[i+1,j,0],[i,j-1,1],[i,j+1,1]]){if(b<0||b>nz||(!wrap&&(a<0||a>nx)))continue;const o=at(a,b);if(w[o]===w[k])continue;const q=P[o];let lo=0,hi=1;for(let n=0;n<9;n++){const m=(lo+hi)/2;wet(lerp(p[0],q[0],m),lerp(p[1],q[1],m))===w[k]?lo=m:hi=m}if(lo<=.505&&(!hit[ax]||lo<hit[ax][2]))hit[ax]=[lerp(p[0],q[0],lo),lerp(p[1],q[1],lo),lo]}
+   const[a,b]=hit;if(!a&&!b)continue;let g=a||b;if(a&&b){const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz;if(L>1e-9){const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L,0,1);g=[a[0]+dx*t,a[1]+dz*t]}}
+   s[k]=0;Q[k]=g;const c=(p[0]-g[0])*.02,d=(p[1]-g[1])*.02,l=Math.hypot(c,d)||1,e=.012,u=[c/l*e,d/l*e],ins=[g[0]+u[0],g[1]+u[1]],out=[g[0]-u[0],g[1]-u[1]];dry[k]=w[k]?out:ins;wat[k]=w[k]?ins:out}
+  const id=[],wd=[];Q.forEach((p,k)=>{if(s[k]){const h=f(p[0],p[1]);id[k]=wd[k]=this.v(p[0],h[0],p[1],h[1])}else{const h=f(...wat[k]),y=h[0];id[k]=this.v(p[0],y,p[1],f(...dry[k])[1]);wd[k]=this.v(p[0],y,p[1],h[1])}});
+  const tri=(a,b,c)=>{const I=s[a]+s[b]+s[c]>0?wd:id;this.i.push(I[a],I[b],I[c])};
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(mask&&!mask(i,j))continue;const a=at(i,j),b=at(i+1,j),c=at(i,j+1),d=at(i+1,j+1);if(s[b]*s[c]<0||(s[a]===0&&s[d]===0&&s[b]*s[c]<=0)){tri(a,c,d);tri(a,d,b)}else{tri(a,c,b);tri(b,c,d)}}}
  // height field from f(x,z)->[y,colour]; mask leaves cells out
- field(x0,x1,z0,z1,nx,nz,f,mask){const id=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+(x1-x0)*i/nx,z=z0+(z1-z0)*j/nz,h=f(x,z);id.push(this.v(x,h[0],z,h[1]))}
+ field(x0,x1,z0,z1,nx,nz,f,mask,wet){if(wet){const P=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)P.push([x0+(x1-x0)*i/nx,z0+(z1-z0)*j/nz]);return this.shore(P,nx,nz,false,f,wet)}const id=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+(x1-x0)*i/nx,z=z0+(z1-z0)*j/nz,h=f(x,z);id.push(this.v(x,h[0],z,h[1]))}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(mask&&!mask(x0+(x1-x0)*(i+.5)/nx,z0+(z1-z0)*(j+.5)/nz))continue;const a=id[j*(nx+1)+i],b=a+1,c=a+nx+1,d=c+1;this.i.push(a,c,b,b,c,d)}}
  // round height field, for scene bases
- disc(R,nr,ns,f){const b=this.n;for(let q=0;q<=nr;q++)for(let s=0;s<ns;s++){const r=R*q/nr,a=s/ns*6.2832,x=Math.sin(a)*r,z=Math.cos(a)*r,h=f(x,z,r);this.v(x,h[0],z,h[1])}
+ disc(R,nr,ns,f,wet){if(wet){const P=[];for(let q=0;q<=nr;q++)for(let s=0;s<ns;s++){const r=R*q/nr,a=s/ns*6.2832;P.push([Math.sin(a)*r,Math.cos(a)*r])}return this.shore(P,ns,nr,true,(x,z)=>f(x,z,Math.hypot(x,z)),wet)}const b=this.n;for(let q=0;q<=nr;q++)for(let s=0;s<ns;s++){const r=R*q/nr,a=s/ns*6.2832,x=Math.sin(a)*r,z=Math.cos(a)*r,h=f(x,z,r);this.v(x,h[0],z,h[1])}
   for(let q=0;q<nr;q++)for(let s=0;s<ns;s++){const u=b+q*ns+s,w=b+q*ns+(s+1)%ns;this.i.push(u,u+ns,w+ns,u,w+ns,w)}}
 }
 const hex2=c=>typeof c==='string'?hex(c):c;

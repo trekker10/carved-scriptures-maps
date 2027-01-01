@@ -24,7 +24,7 @@ function landH(lo,la){const c=coast(la),j=rift(la),r=ridge(la),R=ridgeH(la),F=ri
  const q=clamp((lo-c)*9,0,1)*clamp(Math.abs(lo-j)*9-.3,.05,1);const sl=lo>r&&lo<j-.045?sstep(0,.05,Math.min(lo-r,j-.045-lo)):0;h+=((noise(lo*11,la*11)-.5)*.7+(noise(lo*23+9,la*23)-.5)*.3)*q*(260+Math.abs(h)*.42)*(1-.45*sl);for(const[,P]of STREAMS){const[d,f]=segD(P,lo,la);if(d<.1)h=lerp(h,Math.min(h,f),Math.exp(-d*d/.0009))}return h}
 const terr=(y,s)=>{const q=y/s,f=Math.floor(q);return(f+sstep(.55,.95,q-f))*s};
 const G0=.55;// table height of sea level
-function landY(lo,la){if(lo<coast(la))return G0-.05;if(dead(lo,la)>0)return G0-430*KM;if(gal(lo,la)>0)return G0-225*KM;if(huleh(lo,la)>0)return G0+70*KM;const h=Math.max(landH(lo,la),-400),sl=Math.max(Math.abs(landH(lo+.012,la)-h),Math.abs(landH(lo,la+.01)-h));return G0+lerp(terr(h,105),h,sstep(22,62,sl))*KM+.02}
+function landY(lo,la){if(lo<coast(la))return G0-.05;if(dead(lo,la)>0)return G0-430*KM;if(gal(lo,la)>0)return G0-225*KM;if(huleh(lo,la)>0)return G0+70*KM;const h=Math.max(landH(lo,la),-400),sl=Math.max(Math.abs(landH(lo+.012,la)-h),Math.abs(landH(lo,la+.01)-h));return G0+lerp(terr(h,105),h,.5+.5*sstep(18,48,sl))*KM+.02}
 const mixC=(a,b,t)=>V.mix(hex2(a),hex2(b),clamp(t,0,1));
 function landColor(lo,la,h){const c=coast(la);if(lo<c)return mixC('#3e6f7c','#2d5866',clamp((c-lo)*3+noise(lo*20,la*20)*.4-.2,0,1));if(dead(lo,la)>0)return hex('#4c8186');if(gal(lo,la)>0)return hex('#3f7480');if(huleh(lo,la)>0)return hex('#467c86');
  const e=clamp((lo-ridge(la)-.03)*7,0,1)*clamp((32.35-la)*3.2,0,1),south=clamp((31.5-la)*2.6,0,1),far=clamp((lo-rift(la)-.42)*3,0,1),dry=clamp(Math.max(e,south*.85,far)+(fbm(lo*9,la*9)-.5)*.5,0,1);
@@ -32,7 +32,7 @@ function landColor(lo,la,h){const c=coast(la);if(lo<c)return mixC('#3e6f7c','#2d
 const TOWNS=[['Nazareth',35.30,32.70,5],['Bethlehem',35.20,31.645,6],['Sychar',35.28,32.215,4],['Capernaum',35.572,32.893,5],['Bethsaida',35.64,32.92,4],['Tiberias',35.53,32.785,6],['Caesarea Philippi',35.694,33.25,5],['Damascus',36.29,33.51,14],['Caesarea',34.915,32.5,10],['Joppa',34.77,32.05,6],['Jericho',35.45,31.86,6],['Bethany',35.362,31.765,3],['Hebron',35.10,31.53,5],['Tyre',35.215,33.27,6],['Cana',35.335,32.815,3],['Samaria',35.19,32.275,5],['Magdala',35.5,32.838,3],['Nain',35.35,32.625,3],['Chorazin',35.53,32.95,3],['Sidon',35.395,33.56,5],['Gadara',35.69,32.645,4],['Ptolemais',35.1,32.925,5],['Gaza',34.475,31.5,5],['Azotus',34.67,31.77,4],['Emmaus',35.085,31.84,3]];
 function house(b,x,y,z,w,h,d,r){const c=['#cdb185','#c2a378','#d8bf94','#b89868'][r()*4|0];b.box(x,y-.25*h,z,w,h*1.25,d,c);if(r()>.5)b.box(x+w*.12,y+h,z-d*.1,w*.5,h*.35,d*.5,c)}
 function buildLand(){const b=new Build(),x0=LX(34.25),x1=LX(36.45),z0=LZ(33.72),z1=LZ(30.95),A=(x,z)=>[x/9.4+35.35,32.45-z/11.1];
- b.field(x0,x1,z0,z1,300,425,(x,z)=>{const[lo,la]=A(x,z);return[landY(lo,la),landColor(lo,la,landH(lo,la))]});
+ b.field(x0,x1,z0,z1,300,425,(x,z)=>{const[lo,la]=A(x,z);return[landY(lo,la),landColor(lo,la,landH(lo,la))]},null,(x,z)=>{const[lo,la]=A(x,z);return lo<coast(la)||dead(lo,la)>0||gal(lo,la)>0||huleh(lo,la)>0});
  // sides of the block follow the relief
  const side=(P)=>{const n=b.n;P.forEach(([x,z])=>{const y=landY(...A(x,z));b.v(x,y,z,hex('#7d5636'));b.v(x,-.35,z,hex('#5e3e27'))});for(let i=0;i<P.length-1;i++){const k=n+i*2;b.i.push(k,k+1,k+3,k,k+3,k+2)}};
  const ln=(a,c,n)=>Array.from({length:n+1},(_,i)=>[lerp(a[0],c[0],i/n),lerp(a[1],c[1],i/n)]);side(ln([x0,z0],[x1,z0],230));side(ln([x0,z1],[x1,z1],230));side(ln([x0,z0],[x0,z1],320));side(ln([x1,z0],[x1,z1],320));
