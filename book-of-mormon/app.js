@@ -128,7 +128,7 @@ const turn=(dx,dy)=>{goal.yaw-=dx*.35;goal.pitch+=dy*.005};
 cv.oncontextmenu=e=>e.preventDefault();
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pinch=null;tap=pt.size===1?[e.clientX,e.clientY]:null};
 // one finger either moves you around the scene or turns you about its center
-let roam=true;try{roam=localStorage.getItem('bommap-look')!=='pivot'}catch(e){}
+let roam=false;try{roam=localStorage.getItem('bommap-look')==='free'}catch(e){}
 const lookMarks=()=>document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='1')===roam));lookMarks();
 $('look').onclick=e=>{const b=e.target.closest('button');if(!b)return;roam=b.dataset.l==='1';lookMarks();try{localStorage.setItem('bommap-look',roam?'free':'pivot')}catch(q){}};
 cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];pt.set(e.pointerId,n);
