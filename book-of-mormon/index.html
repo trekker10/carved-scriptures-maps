@@ -47,6 +47,7 @@ html{overflow:hidden;overscroll-behavior:none}body{position:fixed;top:0;left:0;w
 #look button{display:flex;align-items:center;gap:7px;border:0;border-radius:6px;min-height:42px;min-width:44px;padding:0 10px;justify-content:center}#look svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}#look span{display:none}#look button[aria-pressed=true]{background:var(--ink);color:#2a2115}#look button[aria-pressed=true] span{display:inline}
 @media(max-width:760px){#look{top:46px}#look button{min-height:40px}#look button[aria-pressed=true] span{display:none}}
 /* icons shrink as you zoom out */
+.pin{border-radius:50%}@media(pointer:coarse){.pin::after{content:'';position:absolute;inset:calc(16px - 20px/var(--k,1))}}
 .pin span{transform:translateX(-50%) scale(calc(1/var(--k,1)));transform-origin:50% 100%}#pins.far .pin b{display:none}#pins.far .town.big,#pins.far button.town:not(.lab){font-size:17px}
 </style></head><body>
 <main id="stage"><canvas id="cv" tabindex="0" aria-label="3D carved map. Drag to move, scroll or pinch to zoom, arrow keys to turn."></canvas><div id="pins"></div>
