@@ -6,7 +6,8 @@ const LV={land:{light:{...DAY,sky:[.32,.35,.33],par:[1.7,.3,.0032,1],center:[0,0
 const DUSK={...DAY,par:[1.9,.32,.004,1],sunC:[.72,.5,.36],sky:[.2,.19,.23],bg:['#8a4a34','#1c1c24'],fog:hex('#3d2a26')},GLOW={...DAY,sunC:[1.35,1.12,.72],bg:['#b98f5a','#3b4a5e'],par:[1.9,.32,.0032,1]};
 const OLDW={t:[23.6,.4,2.3],yaw:0,pitch:.98,dist:27};// the camera over the old-world block
 const cam={t:[0,0,0],yaw:0,pitch:.9,dist:30},goal={t:[0,0,0],yaw:0,pitch:.9,dist:30};
-const setCam=(c,snap)=>{for(const k of['yaw','pitch','dist'])goal[k]=c[k]??goal[k];if(c.t)goal.t=[...c.t];if(snap||still){Object.assign(cam,{...goal,t:[...goal.t]})}dirty=true};
+let aimed=[0,0,0],roamed=false;// where the last button aimed the camera, and whether a finger has moved it since
+const setCam=(c,snap)=>{for(const k of['yaw','pitch','dist'])goal[k]=c[k]??goal[k];if(c.t){goal.t=[...c.t];aimed=[...c.t];roamed=false}if(snap||still){Object.assign(cam,{...goal,t:[...goal.t]})}dirty=true};
 const S=()=>STORIES[idx],inScene=()=>level!=='land'&&level!=='city',inCity=()=>level==='city',here=s=>s.at==='zarahemla',D0=IX['great-destruction'];
 
 /* ---- pieces that come and go ---- */
@@ -117,14 +118,22 @@ $('b-all').onclick=()=>{stop();$('dlg').showModal()};$('b-close').onclick=()=>$(
 
 /* ---- hands on the model ---- */
 const pt=new Map();let pinch=null,tap=null;
-const limits=()=>{const s=inScene();goal.pitch=clamp(goal.pitch,s?-.02:.28,s?1.1:1.45);goal.dist=clamp(goal.dist,s?3.2:LV[level].min,s?46:LV[level].max);if(!s){const b=LV[level].b;goal.t[0]=clamp(goal.t[0],b[0],b[1]);goal.t[2]=clamp(goal.t[2],b[2],b[3]);tabs()}dirty=true};
-const pan=(dx,dy)=>{const k=goal.dist*.8/cv.clientHeight,a=goal.yaw*Math.PI/180,f=dy*k/Math.max(Math.sin(goal.pitch),.4);goal.t[0]-=Math.cos(a)*dx*k+Math.sin(a)*f;goal.t[2]-=-Math.sin(a)*dx*k+Math.cos(a)*f};
+// inside a scene you can wander over the board, but not off its edge, and never under the ground
+const groundAt=(x,z)=>{const g=models[level].gy;let h=0;if(g&&Math.hypot(x,z)<10)try{h=+g(x,z,view)||0}catch(e){}return clamp(h,0,5)};
+const stray=()=>{const C=(models[level].light||{}).center||[0,0,0],R=Math.max(((models[level].light||{}).radius||11)*.7,Math.hypot(aimed[0]-C[0],aimed[2]-C[2])),x=goal.t[0]-C[0],z=goal.t[2]-C[2],d=Math.hypot(x,z);if(d>R){goal.t[0]=C[0]+x/d*R;goal.t[2]=C[2]+z/d*R}
+ if(roamed){const y=aimed[1],far=clamp(Math.hypot(goal.t[0]-aimed[0],goal.t[2]-aimed[2])/5,0,1);goal.t[1]=Math.max(lerp(y,Math.min(y,1.3),far),far>.1?groundAt(goal.t[0],goal.t[2])+.5:0)}};
+const limits=()=>{const s=inScene();goal.pitch=clamp(goal.pitch,s?-.02:.28,s?1.1:1.45);goal.dist=clamp(goal.dist,s?3.2:LV[level].min,s?46:LV[level].max);if(!s){const b=LV[level].b;goal.t[0]=clamp(goal.t[0],b[0],b[1]);goal.t[2]=clamp(goal.t[2],b[2],b[3]);tabs()}else stray();dirty=true};
+const pan=(dx,dy)=>{roamed=true;const k=goal.dist*.8/cv.clientHeight,a=goal.yaw*Math.PI/180,f=dy*k/Math.max(Math.sin(goal.pitch),.4);goal.t[0]-=Math.cos(a)*dx*k+Math.sin(a)*f;goal.t[2]-=-Math.sin(a)*dx*k+Math.cos(a)*f};
 const turn=(dx,dy)=>{goal.yaw-=dx*.35;goal.pitch+=dy*.005};
 cv.oncontextmenu=e=>e.preventDefault();
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pinch=null;tap=pt.size===1?[e.clientX,e.clientY]:null};
+// one finger either moves you around the scene or turns you about its center
+let roam=true;try{roam=localStorage.getItem('bommap-look')!=='pivot'}catch(e){}
+const lookMarks=()=>document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='1')===roam));lookMarks();
+$('look').onclick=e=>{const b=e.target.closest('button');if(!b)return;roam=b.dataset.l==='1';lookMarks();try{localStorage.setItem('bommap-look',roam?'free':'pivot')}catch(q){}};
 cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];pt.set(e.pointerId,n);
  if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),an=Math.atan2(a[1]-b[1],a[0]-b[0]);if(pinch){goal.dist*=pinch.d/Math.max(d,1);let q=an-pinch.a;if(q>Math.PI)q-=2*Math.PI;if(q<-Math.PI)q+=2*Math.PI;goal.yaw+=q*57.3;goal.pitch+=dy*.0022}pinch={d,a:an}}
- else if(inScene()!==(e.buttons===2||e.shiftKey||e.ctrlKey))turn(dx,dy);else pan(dx,dy);limits()};
+ else if((inScene()&&!roam)!==(e.buttons===2||e.shiftKey||e.ctrlKey))turn(dx,dy);else pan(dx,dy);limits()};
 cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pinch=null};
 cv.addEventListener('wheel',e=>{e.preventDefault();goal.dist*=Math.exp(clamp(e.deltaY*(e.deltaMode?18:1),-120,120)*.0014);limits()},{passive:false});
 cv.onkeydown=e=>{const k={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,30],ArrowDown:[0,-30]}[e.key];if(k)turn(...k);else if(e.key==='+'||e.key==='=')goal.dist*=.85;else if(e.key==='-')goal.dist*=1.18;else return;e.preventDefault();limits()};
@@ -138,6 +147,7 @@ function frame(t){requestAnimationFrame(frame);if(!models[level])return;const dt
 // on the map the shadows follow the camera, so they stay crisp over both blocks
 const mapLight=()=>{const r=clamp(Math.ceil(cam.dist*.13)*4,8,22),q=r/8;return{...(inCity()?idx===D0?DUSK:S().id===NIGHT?GLOW:LV.city.light:LV.land.light),center:[Math.round(cam.t[0]/q)*q,0,Math.round(cam.t[2]/q)*q],radius:r}};
 function paint(){const a=cam.yaw*Math.PI/180,c=Math.cos(cam.pitch),eye=V.add(cam.t,V.mul([Math.sin(a)*c,Math.sin(cam.pitch),Math.cos(a)*c],cam.dist)),w=cv.clientWidth,off=shift;
+ if(roamed&&inScene())eye[1]=Math.max(eye[1],groundAt(eye[0],eye[2])+.35);
  E.draw(itemsFor(),inScene()?(models[level].lights?.[view]||models[level].light):mapLight(),{eye,target:cam.t,fov:.62,off,near:Math.max(cam.dist*.04,.15),far:cam.dist+70});placePins()}
 function route(){const h=location.hash.slice(1);if(h==='city'){idx=here(S())?idx:shown(AT.zarahemla);enter('city')}else if(SCENES[h]){idx=IX[h];enter(h)}else if(IX[h]!=null){idx=IX[h];enter('land',true)}else enter('land')}
 window.bommap={go,enter,get level(){return level},cam,goal,paint};
