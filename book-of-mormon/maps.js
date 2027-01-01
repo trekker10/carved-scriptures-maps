@@ -16,8 +16,8 @@ const LAND=(()=>{const K=COAST.filter(([x,y],i)=>i%3===0&&y>135&&y<1495&&!(x>800
  return[[1085,-300],[1085,-10],[1062,45],[1078,95],...K.slice(0,s),[962,1344],[1004,1382],[1046,1378],[1082,1402],[1112,1392],[1150,1412],[1300,1405],[1300,1900],[95,1900],[95,1640],[118,1590],[92,1540],...K.slice(s),[372,100],[398,50],[380,-10],[380,-300]]})();
 const SH=shore([LAND],20,20,1160,1620,9),SO=shore([AFRICA,ASIA],0,0,1000,860,12);
 
-// north of Zarahemla the text doesn't say where the river goes; running it to the west sea is a guess
-const SIDON=[[622,1222],[600,1188],[588,1150],[598,1115],[612,1080],[600,1040],[616,1004],[624,970],[612,945],[598,910],[581,874],[580,836],[590,795],[588,756],[579,720],[586,684],[599,650],[600,626],[593,609]],
+// north of Zarahemla the text doesn't say where the river goes; running it to the east sea, above Mulek, is a guess
+const SIDON=[[622,1222],[600,1188],[588,1150],[598,1115],[612,1080],[600,1040],[616,1004],[624,970],[612,945],[601,907],[598,870],[612,834],[648,808],[698,798],[750,804],[798,794],[840,769],[878,739],[912,717],[941,701]],
  SPRINGS=[[[622,1222],[596,1238],[562,1246]],[[622,1222],[640,1240],[642,1264]]];
 const LAKES=[[660,215,46,18],[925,192,40,16],[985,226,28,12],[880,292,34,13],[560,334,26,10],[662,1470,27,15],[351,1368,24,13]];
 const lakeAt=(x,y)=>{let m=-1;for(const[a,c,r,q]of LAKES)m=Math.max(m,1-Math.hypot((x-a)/r,(y-c)/q));return m};
@@ -39,6 +39,7 @@ const yAt=(X,Z)=>landY(UX(X),UY(Z));
 function landColor(x,y){const d=SH(x,y),n=fbm(x*.03+4,y*.03);if(d<0)return mixC('#4d8288','#2d5866',clamp(-d/60+(n-.5)*.7,0,1));if(lakeAt(x,y)>0)return hex('#4a858b');
  const h=landH(x,y);let k=mixC('#66783f','#8a8a4e',n*1.5-.3);
  k=V.mix(k,hex('#b39a62'),clamp((560-y)/170,0,1)*clamp(1.5-Math.abs(y-470)/150,0,1)*.65);// Desolation: a dry, open land
+ k=V.mix(k,hex('#b3a468'),clamp((575-y)/110,0,1)*(.3+.16*n));// the land northward is a little paler and drier all over (Helaman 3:5-10)
  k=V.mix(k,hex('#55693c'),clamp((y-1290)/80,0,.6));k=V.mix(k,hex('#8b7450'),clamp((h-1.05)/.7,0,.75));k=V.mix(k,hex('#d2bd8a'),sstep(13,2,d)*.85);
  return V.mul(k,.965+.05*fbm(x*.05+7,y*.05))}
 function oldH(x,y){const d=SO(x,y);if(d<0)return-1;const n=fbm(x*.017+3,y*.017);const red=segDist([[165,240],[300,440],[400,600],[440,720]],x,y);const q=sstep(4,46,d);return .05+.3*q+n*.42*q+.55*Math.exp(-((red/38)**2))*(.5+n)*q}
@@ -100,7 +101,7 @@ function buildLand(){const b=new Build(),r=b.r;bonusBoard(b);
  river(b,SIDON,5.5);SPRINGS.forEach(p=>river(b,p,3.2));
  buildTowns(b);
  const near=(x,y)=>Object.values(PLACES).some(p=>p[0]==='m'&&Math.hypot(p[1]-x,p[2]-y)<(p[3]==='Zarahemla'?66:p[3]==='Bountiful'||p[3]==='City of Nephi'?46:32));
- for(let i=0;i<6000;i++){const x=lerp(110,1124,r()),y=lerp(38,1596,r()),d=SH(x,y);if(d<9||lakeAt(x,y)>-.35||near(x,y))continue;if(riverD(x,y)<11)continue;const h=landH(x,y);if(h>1.75)continue;const n=noise(x*.022,y*.022),dry=clamp((570-y)/150,0,1)*clamp(1.5-Math.abs(y-470)/150,0,1);if(n<.4+dry*.35||r()>.62-dry*.5+(y>1290?.15:0))continue;
+ for(let i=0;i<6000;i++){const x=lerp(110,1124,r()),y=lerp(38,1596,r()),d=SH(x,y);if(d<9||lakeAt(x,y)>-.35||near(x,y))continue;if(riverD(x,y)<11)continue;const h=landH(x,y);if(h>1.75)continue;const n=noise(x*.022,y*.022),dry=clamp((570-y)/150,0,1)*clamp(1.5-Math.abs(y-470)/150,0,1);if(n<.4+dry*.35||r()>.62-dry*.5-clamp((575-y)/110,0,1)*(1-dry)*.24+(y>1290?.15:0))continue;
   const X=GX(x),Z=GZ(y),Y=landY(x,y)-.02;if(r()<.1)datePalmS(b,X,Y,Z,.32+r()*.16);else bush(b,X,Y,Z,.17+r()*.15,pick(['#54693a','#647a42','#4c6038','#73864a'],Math.floor(r()*4)))}
  {const x0=OX(0),x1=OX(1000),z0=OZ(0),z1=OZ(850),Y=(x,z)=>oldY(VX(x),VY(z));b.field(x0,x1,z0,z1,280,240,(x,z)=>[Y(x,z),oldColor(VX(x),VY(z))]);tray(b,x0,x1,z0,z1,Y,90,80);
   const o=(id,f)=>{const p=PLACES[id];b.at(OX(p[1]),oldY(p[1],p[2]),OZ(p[2]),()=>f())};
