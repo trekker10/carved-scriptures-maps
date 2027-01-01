@@ -50,6 +50,14 @@ function buildTowns(b){jerusalemTown(b);const T=Object.fromEntries(TOWNS.map(t=>
  {const[x,z]=T.Caesarea,s=G0-.05;mole(b,[[x-.3,z-.32],[x-.66,z-.28],[x-.76,z-.04],[x-.68,z+.1]],s);mole(b,[[x-.32,z+.26],[x-.58,z+.24]],s);b.box(x-.68,s,z+.1,.07,.3,.07,'#efe3c8');b.ball(x-.68,s+.34,z+.1,.03,.05,.03,'#efa23f',{seg:6,rows:4,glow:.9});skiff(b,x-.5,s-.01,z-.08,.6);skiff(b,x-.42,s-.01,z+.08,2.2);skiff(b,x-1.05,s-.01,z+.35,1.2,.055)}
  town('Joppa',.3,.3,()=>{quarter(b,.27,.27,20,PLASTER,{seed:35,s:.085});datePalm(b,.27,.14,.22)});{const[x,z]=T.Joppa,s=G0-.05;mole(b,[[x-.26,z+.2],[x-.46,z+.06],[x-.44,z-.12]],s,.05);skiff(b,x-.36,s-.01,z-.0,.4);skiff(b,x-.72,s-.01,z-.2,2)}
  town('Tyre',.36,.32,()=>{rampart(b,ring(.34,.3,11),.12,'#c4a670',{tw:.08,w:.04});shrine(b,.02,-.04,-1.2,.28);quarter(b,.29,.25,24,PLASTER,{seed:37,s:.078,keep:(x,z)=>Math.hypot(x-.02,z+.04)>.18})});{const[x,z]=T.Tyre,s=G0-.05;mole(b,[[x-.32,z-.22],[x-.56,z-.12],[x-.58,z+.06]],s,.05);skiff(b,x-.46,s-.01,z+.1,.9);skiff(b,x-.9,s-.01,z+.25,2.4,.055)}
+ // smaller places named in the New Testament
+ town('Magdala',.17,.13,()=>quarter(b,.15,.11,7,BASALT,{seed:41,s:.075}),'#a3925f');town('Chorazin',.17,.13,()=>quarter(b,.15,.11,7,BASALT,{seed:43,s:.075}),'#a3925f');
+ town('Nain',.18,.14,()=>{quarter(b,.16,.12,7,STONE,{seed:45,s:.08});bush(b,.18,0,.06,.11,'#6d7a45')});town('Emmaus',.17,.14,()=>{quarter(b,.15,.12,7,STONE,{seed:47,s:.08});datePalm(b,-.17,.08,.18)});
+ town('Gadara',.27,.22,()=>{shrine(b,-.06,-.04,Math.PI/2,.25);quarter(b,.24,.19,11,BASALT,{seed:49,s:.076,keep:(x,z)=>Math.hypot(x+.06,z+.04)>.17})});
+ town('Sidon',.32,.27,()=>{rampart(b,ring(.3,.25,10),.1,'#c4a670',{tw:.07,w:.035});quarter(b,.26,.21,20,PLASTER,{seed:51,s:.078})});{const[x,z]=T.Sidon,s=G0-.05;mole(b,[[x-.34,z-.14],[x-.54,z-.06],[x-.54,z+.1]],s,.05);skiff(b,x-.44,s-.01,z+.12,.8)}
+ town('Ptolemais',.28,.25,()=>{rampart(b,ring(.26,.23,9),.1,'#cdb07a',{tw:.07,w:.035});quarter(b,.22,.19,15,PLASTER,{seed:53,s:.078})});
+ town('Gaza',.3,.26,()=>{rampart(b,ring(.28,.24,10),.1,'#cdb07a',{tw:.07,w:.035});quarter(b,.24,.2,17,STONE,{seed:55,s:.08});datePalm(b,.32,.12,.22);datePalm(b,.27,.24,.18)});
+ town('Azotus',.25,.21,()=>{quarter(b,.22,.18,13,STONE,{seed:57,s:.08});datePalm(b,.24,.1,.19)});
  // fishing boats and a jetty on the Sea of Galilee
  const g=G0-225*KM;for(const[lo,la,a]of[[35.575,32.862,.4],[35.61,32.858,1.9],[35.558,32.80,2.6],[35.632,32.80,1.0]]){const[x,z]=LL(lo,la);skiff(b,x,g-.005,z,a,.04)}}
 const mdY=(x,z,rx,rz)=>{let y=-9;for(let i=0;i<13;i++){const a=i*.5236,q=i<12?.85:0;y=Math.max(y,landYat(x+Math.cos(a)*rx*q,z+Math.sin(a)*rz*q))}return y+.03};
