@@ -43,41 +43,69 @@ function buildLand(){const b=new Build(),x0=LX(34.25),x1=LX(36.45),z0=LZ(33.72),
 
 // ---------- Jerusalem ----------
 const segD=(P,x,z)=>{let best=1e9,f=0;for(let i=0;i<P.length-1;i++){const[a,c]=[P[i],P[i+1]],dx=c[0]-a[0],dz=c[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1),d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(d<best){best=d;f=lerp(a[2],c[2],t)}}return[best,f]};
-const KID=[[3.2,-14,715],[3.1,-5,692],[2.9,0,668],[2.35,3.5,645],[1.5,8,618],[1.5,11,600],[4.5,14.5,560]],HIN=[[-11,-3,760],[-9.2,2,742],[-8.7,7,705],[-5.4,10.6,650],[1.5,11,600]],TYR=[[-3.2,-4.5,747],[-2.6,0,731],[-2,4,692],[-.7,8.6,632],[.9,10.6,606]],OLI=[[8.4,-14,815],[8.6,-6,822],[9,0,808],[9,6,795],[7,13,735]],WES=[[-5,-13,790],[-7,-4,776],[-6.4,3,772],[-5.8,7.5,768]];
+const KID=[[3.2,-14,715],[3.1,-5,692],[2.9,0,668],[2.35,3.5,645],[1.5,8,618],[1.5,11,600],[4.5,14.5,560]],HIN=[[-11.6,-3,760],[-10.2,2,742],[-9.8,7,705],[-7,11,650],[-1.6,11.9,612],[1.5,11.6,600]],TYR=[[-3.2,-4.5,747],[-2.6,0,731],[-2.1,4,692],[-1.4,7,655],[-.5,9.3,625],[.9,11,603]],OLI=[[8.4,-14,815],[8.6,-6,822],[9,0,808],[9,6,795],[7,13,735]],WES=[[-5,-13,790],[-7,-4,776],[-6.4,3,772],[-5.8,7.5,768]];
 const CK=.0125;
 function cityM(x,z){const[ow,of]=segD(WES,x,z),[od,oh]=segD(OLI,x,z);let h=735+(of-735)*Math.exp(-ow*ow/18);h=Math.max(h-clamp((x-1)*16,0,90),640+(oh-640)*Math.exp(-od*od/16));if(z>9)h-=(z-9)*9;
  for(const[P,w]of[[KID,1.75],[HIN,1.5],[TYR,1.0]]){const[d,f]=segD(P,x,z);h=lerp(h,Math.min(f,h),Math.exp(-d*d/(w*w)))}
  return h+(fbm(x*.9+40,z*.9)-.5)*13}
 const inTM=(x,z,g=0)=>x>-1.5-g&&x<1.5+g&&z>-2.45-g&&z<2.45+g;
 const TMY=(745-600)*CK+.1,cityY=(x,z)=>inTM(x,z)?TMY:.35+terr((cityM(x,z)-600)*CK,.085);
-const W1=[[-1.5,1.0],[-3.4,1.2],[-5.2,1.35],[-7.6,1.3],[-7.75,3.5],[-7.5,6.5],[-6.6,8.8],[-4.6,9.5],[-2,9.7],[.3,9.6],[1.05,8.9],[1.05,6.8],[1.2,4.6],[1.5,2.45]],W2=[[-5,1.35],[-4.6,-1],[-4.1,-2.9],[-2.6,-3.3],[-1.5,-2.9]],W3=[[-7.6,1.3],[-8.6,-1.8],[-6.6,-4.4],[-4.4,-4.9],[-1.6,-5.1],[1.9,-5.3],[1.75,-3.6],[1.5,-2.45]];
+// The outline follows the Church's Bible map 12, measured from the temple: the city in Jesus' day, and the later north wall (W3)
+const W1=[[-1.5,1.0],[-3.4,1.2],[-5.2,1.35],[-7.6,1.3],[-8.05,3.5],[-8.1,6.4],[-7.8,8.5],[-6.6,9.3],[-4.6,9.7],[-2,10.2],[-.1,10.35],[.55,9.6],[1.0,8.6],[1.05,6.8],[1.2,4.6],[1.5,2.45]],W2=[[-7.6,1.3],[-7.5,.45],[-5,.3],[-5.1,-2.6],[-5.3,-3.6],[-4.3,-4.7],[-2.5,-5.1],[-1.4,-4.2],[-1.5,-3.3]],W3=[[-7.6,1.3],[-8.9,.75],[-10.5,-.1],[-11.4,-2.2],[-14.1,-4.6],[-12.9,-7.1],[-8,-9.4],[-3.3,-11.5],[-.2,-11.1],[.1,-8.2],[1.2,-6.2],[1.6,-3.6],[1.5,-2.45]],
+ W4=[[-3.1,1.25],[-2.7,3.9],[-3.7,5.7],[-3.75,7.6],[-5.4,7.65],[-5.5,8.35],[-6.5,8.3],[-7.1,8.95]],W5=[[-.6,2.7],[-.65,5.2],[-1.0,6.6],[-.65,8],[.2,8.75],[.95,8.7]];// the inner walls of the upper and lower city
+// the roads, with the places they lead to
+const cityCurve=P=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],c=P[i],d=P[i+1],e=P[Math.min(P.length-1,i+2)],n=Math.max(2,Math.ceil(Math.hypot(d[0]-c[0],d[1]-c[1])/.09));for(let k=0;k<n;k++){const t=k/n,q=j=>.5*(2*c[j]+(d[j]-a[j])*t+(2*a[j]-5*c[j]+4*d[j]-e[j])*t*t+(3*c[j]-a[j]-3*d[j]+e[j])*t*t*t);o.push([q(0),q(1)])}}o.push(P.at(-1));return o};
+const CITYROADS=[[[-6.9,-12.5],[-7.1,-11.6],[-7.6,-10],[-7.35,-8.2],[-6.9,-6.6],[-6.2,-5],[-5.35,-3.5],[-4.7,-2.9],[-4,-2.2]],
+ [[-7.1,-11.6],[-5.7,-10.2],[-4.4,-8.9],[-3.5,-7.6],[-2.9,-6.3],[-1.6,-5.1],[-.55,-4.3],[-.28,-3.5],[-.28,-2.56]],
+ [[-.28,-3.3],[1.2,-3.3],[2.3,-3.25],[2.85,-2.6],[3.75,-2.5]],[[9.6,-12.5],[8,-9.9],[6.2,-7.5],[5.2,-4.7],[3.95,-2.9],[3.6,-1.3],[4.3,.4],[4.5,3.6],[5.3,5.2],[7.4,6.6],[10.2,7.3],[13,8.4]],
+ [[1.62,-1],[2.2,-.9],[2.8,-1.2],[3.6,-1.1]],[[-1.85,-.6],[-1.85,1.1],[-1.8,2.9],[-2.0,5],[-1.9,6.8],[-1.45,8.6],[-1.15,9.5],[-.75,10.4],[-.55,11.2],[-.35,12.1],[.3,13.5]],
+ [[-15,-3.1],[-12.6,-2.1],[-9.7,-.75],[-7.9,-.55],[-7.1,-.9],[-6.7,-2.2],[-6.1,-3.3],[-5.4,-3.9]],[[-7.9,-.55],[-8.3,.4],[-8.5,1.6],[-9.4,3],[-10.8,5.2],[-11.3,8],[-10.4,11],[-10.7,13.5]]].map(cityCurve);
+const cityRoadD=(x,z)=>{let m=1e9;for(const R of CITYROADS)for(let i=0;i<R.length;i+=2){const d=Math.hypot(x-R[i][0],z-R[i][1]);if(d<m)m=d}return m};
+const cityLineD=(P,x,z)=>segD(P,x,z)[0];
 const inPoly=(P,x,z)=>{let k=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,c]=P[i],[d,e]=P[j];if((c>z)!==(e>z)&&x<(d-a)*(z-c)/(e-c)+a)k=!k}return k};
-const cityBounds=[-13,13,-12.5,13.5];
+const cityBounds=[-15,13,-12.5,13.5];
 function wall(b,P,h=.3,skip){for(let i=0;i<P.length-1;i++){const[a,c]=[P[i],P[i+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(1,Math.round(L/.42)),ry=Math.atan2(c[0]-a[0],c[1]-a[1]);
-  for(let k=0;k<n;k++){const t=(k+.5)/n,x=lerp(a[0],c[0],t),z=lerp(a[1],c[1],t),y=cityY(x,z);b.at(x,y-.35,z,()=>b.box(0,0,0,.13,h+.35,L/n+.03,'#c4a673'),ry);if(k%4===0)b.at(x,y-.35,z,()=>{b.box(0,0,0,.27,h+.5,.27,'#b99a68');b.box(0,h+.5,0,.31,.05,.31,'#c9ad7c')},ry)}}}
+  for(let k=0;k<n;k++){const t=(k+.5)/n,x=lerp(a[0],c[0],t),z=lerp(a[1],c[1],t),y=cityY(x,z);if(cityRoadD(x,z)<.2)continue;b.at(x,y-.35,z,()=>b.box(0,0,0,.13,h+.35,L/n+.03,'#c4a673'),ry);if(k%4===0)b.at(x,y-.35,z,()=>{b.box(0,0,0,.27,h+.5,.27,'#b99a68');b.box(0,h+.5,0,.31,.05,.31,'#c9ad7c')},ry)}}}
 function houses(b,P,n,seed,avoid){const r=rng(seed),X=P.map(p=>p[0]),Z=P.map(p=>p[1]),used=new Set();for(let i=0;i<n;i++){const gx=Math.round(lerp(Math.min(...X),Math.max(...X),r())/.27),gz=Math.round(lerp(Math.min(...Z),Math.max(...Z),r())/.27),k=gx+','+gz;if(used.has(k))continue;used.add(k);const x=gx*.27+(r()-.5)*.05,z=gz*.27+(r()-.5)*.05;if(!inPoly(P,x,z)||inTM(x,z,.22)||avoid(x,z))continue;
   let near=false;for(const[wx,wz]of[[.16,0],[-.16,0],[0,.16],[0,-.16]])if(!inPoly(P,x+wx,z+wz))near=true;if(near)continue;const w=.17+r()*.09;b.at(x,cityY(x,z),z,()=>house(b,0,0,0,w,.1+r()*.12,.17+r()*.09,r),(r()-.5)*.3)}}
 const cols=(b,a,c,n,y,h,rr,col)=>{for(let i=0;i<n;i++){const t=n>1?i/(n-1):0;b.cyl(lerp(a[0],c[0],t),y,lerp(a[1],c[1],t),rr,h,col,{seg:6,taper:.88,cap:false})}};
-const pools=(x,z)=>(Math.abs(x-.65)<.75&&z>-4.75&&z<-3.05)||(Math.abs(x-.05)<.6&&Math.abs(z-8.25)<.55)||(x<-6.1&&z>1.2&&z<4.4)||(Math.hypot(x+5.6,z-6.6)<.42);
+const pools=(x,z)=>(Math.abs(x-.65)<.75&&z>-5.2&&z<-2.5)||(Math.abs(x+.35)<.62&&Math.abs(z-9.35)<.56)||(x<-6.1&&z>1.2&&z<4.4)||Math.hypot(x+6.6,z-7.45)<.42||Math.hypot(x+5.75,z-6.55)<.5||(Math.abs(x+6.15)<.45&&z>.2&&z<1.35)||Math.hypot(x+3.75,z-2.25)<.62||(x>-2.95&&x<-1.4&&Math.abs(z-1.5)<.28)||(x>.05&&z>2.3&&z<3.25)||cityRoadD(x,z)<.23||cityLineD(W4,x,z)<.19||cityLineD(W5,x,z)<.19||(Math.hypot(x+1.95,z+3)<.3),
+ cityKeep=(x,z)=>Math.hypot(x+5.2,z+7.4)<1.75||pools(x,z);
+// a strip of worn paving that lies on the ground
+function cityRoad(b,R,w,c,up){const n=b.n,C=hex(c),W=.17;R.forEach((p,i)=>{const a=R[Math.max(0,i-1)],e=R[Math.min(R.length-1,i+1)],L=Math.hypot(e[0]-a[0],e[1]-a[1])||1,nx=(e[1]-a[1])/L,nz=-(e[0]-a[0])/L;let y=-9;for(const q of[-1,0,1])for(const t of[a,p,e])y=Math.max(y,cityY(t[0]+nx*q*W,t[1]+nz*q*W));for(const g of[1,-1])b.v(p[0]+nx*w*g,y+up,p[1]+nz*w*g,C,.95+.1*noise(p[0]*4,p[1]*4))});for(let i=0;i<R.length-1;i++){const k=n+i*2;b.i.push(k,k+1,k+3,k,k+3,k+2)}}
+const cityTop=(x,z,w,d)=>Math.max(...[[0,0],[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,c])=>cityY(x+a*w/2,z+c*d/2)));
+function cityPool(b,x,z,w,d){const y=cityTop(x,z,w,d);b.box(x,y-.7,z,w+.2,.74,d+.2,'#cdb283');b.box(x,y+.045,z,w,.02,d,'#4f8b92');for(const g of[-1,1])b.box(x+g*(w/2+.06),y+.04,z,.1,.06,d+.22,'#e0cb9c'),b.box(x,y+.04,z+g*(d/2+.06),w+.22,.06,.1,'#e0cb9c')}
+function citySpring(b,x,z){const y=cityY(x,z);for(let i=0;i<7;i++){const a=i*.9;b.ball(x+Math.cos(a)*.2,y,z+Math.sin(a)*.2,.1,.09,.09,i%2?'#b9a47c':'#a8926b',{seg:7,rows:4,rough:.2})}b.cyl(x,y-.02,z,.16,.07,'#4f8b92',{seg:14})}
 function buildCity(){const b=new Build(),[x0,x1,z0,z1]=cityBounds;
  const colr=(x,z)=>{const m=cityM(x,z),st=Math.floor((m-600)*CK/.085),ol=clamp((x-2.6)*.6,0,1),n=fbm(x*.8,z*.8),inn=inPoly(W1,x,z);let k=mixC(inn?'#b99767':'#b4955f','#8e8a52',clamp(ol*.8+(n-.45)*1.1,0,.95));if(z>8.5)k=V.mix(k,hex('#c5a06b'),clamp((z-8.5)*.3,0,.7));return V.mul(k,.93+.12*(st&1))};
  b.field(x0,x1,z0,z1,250,250,(x,z)=>[inTM(x,z)?TMY-.3:cityY(x,z),colr(x,z)]);
  const side=P=>{const n=b.n;P.forEach(([x,z])=>{b.v(x,cityY(x,z),z,hex('#7d5636'));b.v(x,-.7,z,hex('#5e3e27'))});for(let i=0;i<P.length-1;i++){const k=n+i*2;b.i.push(k,k+1,k+3,k,k+3,k+2)}},ln=(a,c,n=250)=>Array.from({length:n+1},(_,i)=>[lerp(a[0],c[0],i/n),lerp(a[1],c[1],i/n)]);
- side(ln([x0,z0],[x1,z0]));side(ln([x0,z1],[x1,z1]));side(ln([x0,z0],[x0,z1]));side(ln([x1,z0],[x1,z1]));b.box(0,-.95,.5,x1-x0+1.5,.3,z1-z0+1.5,'#6d4a2e');b.box(0,-1.2,.5,x1-x0+2.1,.27,z1-z0+2.1,'#57391f');
- wall(b,W1);wall(b,W2,.27);houses(b,W1,2600,3,pools);houses(b,[...W2,[-1.5,1],[-5,1.35]],800,5,pools);
+ side(ln([x0,z0],[x1,z0]));side(ln([x0,z1],[x1,z1]));side(ln([x0,z0],[x0,z1]));side(ln([x1,z0],[x1,z1]));b.box((x0+x1)/2,-.95,.5,x1-x0+1.5,.3,z1-z0+1.5,'#6d4a2e');b.box((x0+x1)/2,-1.2,.5,x1-x0+2.1,.27,z1-z0+2.1,'#57391f');
+ wall(b,W1);wall(b,W2.slice(0,-1),.27);wall(b,W4,.2);wall(b,W5,.17);houses(b,W1,2900,3,pools);houses(b,[...W2,[-1.5,1],[-3.4,1.2],[-5.2,1.35]],1500,5,pools);
+ for(const R of CITYROADS)cityRoad(b,R,.15,'#8d7146',.01);for(const R of CITYROADS)cityRoad(b,R,.11,'#efe2bf',.026);
+ // the pools and springs round the city
+ cityPool(b,-6.15,.85,.5,.55);cityPool(b,-9.85,6.4,.75,1.4);cityPool(b,.72,-2.83,.95,.24);citySpring(b,1.72,5.5);citySpring(b,.25,11.75);
+ // the Hasmonean palace, looking over to the temple
+ {const x=-3.75,z=2.25,y=cityTop(x,z,.8,.6);b.box(x,y-.5,z,.95,.75,.72,'#d3b884');b.box(x,y+.25,z,1.0,.03,.77,'#a9653f');b.box(x-.22,y+.28,z,.34,.24,.5,'#e0cb9c');b.box(x-.22,y+.52,z,.38,.03,.54,'#a9653f');cols(b,[x+.06,z+.24],[x+.4,z+.24],4,y+.28,.14,.02,'#f0e4c6')}
+ // the bridge from the upper city to the temple, on its arches
+ {const z=1.5,D=TMY-.02;b.box(-2.2,D-.1,z,1.4,.1,.24,'#dcc597');for(const g of[-1,1])b.box(-2.2,D,z+g*.11,1.4,.06,.03,'#c4a977');for(const x of[-2.85,-2.3,-1.6]){const y=cityY(x,z);b.box(x,y-.2,z,.13,D-.1-y+.2,.22,'#cdb283')}}
+ // the broad steps up to the south gates of the temple
+ {const y=cityTop(.8,2.9,1.1,.5);for(let i=0;i<6;i++)b.box(.8,y-.5,3.05-i*.045-.12,1.2,.5+i*.05,.55-i*.09,i%2?'#e6d5ad':'#d8c396');for(const x of[.5,.7,.9])b.box(x,y+.22,2.49,.12,.2,.05,'#3c2b1e')}
+ // the house of Caiaphas, round its courtyard
+ {const x=-5.75,z=6.55,y=cityTop(x,z,.6,.5);b.box(x,y-.4,z,.78,.44,.64,'#cfb37f');b.box(x,y+.04,z-.2,.74,.28,.2,'#e0cb9c');for(const g of[-1,1])b.box(x+g*.28,y+.04,z+.08,.17,.22,.42,'#d9c296');b.box(x,y+.32,z-.2,.79,.03,.24,'#a9653f')}
  // platform of the temple mount, with buttresses
  b.box(0,TMY-1.5,0,3.06,1.5,4.96,'#d2b98a',{j:.02});for(let i=0;i<17;i++)for(const g of[-1,1])b.box(g*1.54,TMY-1.45,-2.3+i*.2875,.05,1.4,.09,'#c4a977');for(let i=0;i<11;i++)for(const g of[-1,1])b.box(-1.4+i*.28,TMY-1.45,g*2.49,.09,1.4,.05,'#c4a977');
  // Herod's palace and its three towers
  {const y=cityY(-6.9,2.8);b.box(-6.9,y-.3,2.9,1.1,.55,2.4,'#ccb081');b.box(-6.9,y+.25,2.1,.8,.25,.5,'#dcc496');b.box(-6.9,y+.25,3.7,.8,.25,.5,'#dcc496');[[-7.35,1.45,.9],[-6.85,1.45,.72],[-6.4,1.45,.6]].forEach(([x,z,h])=>{b.box(x,y-.3,z,.32,h+.3,.32,'#d8c092');b.box(x,y+h,z,.2,.18,.2,'#d8c092')})}
  // pools of Bethesda and Siloam
- {const y=cityY(.65,-3.9);b.box(.65,y-.4,-3.9,1.3,.44,1.6,'#cdb283');for(const z of[-4.3,-3.5])b.box(.65,y+.045,z,1.02,.02,.58,'#4f8b92',{glow:0});for(const z of[-4.66,-3.9,-3.14])cols(b,[.08,z],[1.22,z],7,y+.04,.2,.028,'#e2d0a8'),b.box(.65,y+.24,z,1.24,.045,.13,'#b06a42');for(const x of[.06,1.24])cols(b,[x,-4.5],[x,-3.3],6,y+.04,.2,.028,'#e2d0a8'),b.box(x,y+.24,-3.9,.13,.045,1.6,'#b06a42')}
- {const y=cityY(.05,8.25)+.05;b.box(.05,y-.5,8.25,1.0,.52,.85,'#cdb283');b.box(.05,y+.02,8.25,.72,.03,.55,'#4f8b92')}
+ {const y=cityTop(.65,-4.35,1.2,1.5);b.at(0,0,-.45,()=>{b.box(.65,y-.4,-3.9,1.3,.44,1.6,'#cdb283');for(const z of[-4.3,-3.5])b.box(.65,y+.045,z,1.02,.02,.58,'#4f8b92',{glow:0});for(const z of[-4.66,-3.9,-3.14])cols(b,[.08,z],[1.22,z],7,y+.04,.2,.028,'#e2d0a8'),b.box(.65,y+.24,z,1.24,.045,.13,'#b06a42');for(const x of[.06,1.24])cols(b,[x,-4.5],[x,-3.3],6,y+.04,.2,.028,'#e2d0a8'),b.box(x,y+.24,-3.9,.13,.045,1.6,'#b06a42')})}
+ cityPool(b,-.35,9.35,.72,.55);
  // house of the upper room
- {const y=cityY(-5.6,6.6);b.box(-5.6,y-.2,6.6,.5,.42,.4,'#d9c296');b.box(-5.6,y+.22,6.6,.42,.2,.32,'#e4d0a6');b.box(-5.6,y+.42,6.6,.46,.03,.36,'#b98d57')}
+ {const x=-6.6,z=7.45,y=cityTop(x,z,.5,.4);b.box(x,y-.4,z,.5,.62,.4,'#d9c296');b.box(x,y+.22,z,.42,.2,.32,'#e4d0a6');b.box(x,y+.42,z,.46,.03,.36,'#b98d57')}
  // the garden and rock face north of the city
  {const y=cityY(-5.6,-7.7);b.ball(-5.8,y,-8.0,1.0,.62,.45,'#b89a70',{seg:14,rows:7,rough:.22});b.ball(-4.6,cityY(-4.6,-6.9)-.05,-6.9,.75,.32,.5,'#b89a70',{seg:12,rows:6,rough:.2});b.box(-5.75,y-.1,-7.62,.24,.4,.1,'#33241a',{j:0})}
- const r=rng(11);for(let i=0;i<1500;i++){const x=lerp(2.4,12.6,r()),z=lerp(-12,12,r());if(noise(x*.9,z*.9)<.36||Math.hypot(x-4.35,z+1.6)<.45||Math.hypot(x-9,z-.6)<.6||Math.hypot(x-6.1,z-.5)<.6)continue;if(segD(KID,x,z)[0]<.45||r()>.62)continue;bush(b,x,cityY(x,z)-.02,z,.2+r()*.13,r()>.35?'#6d7848':'#5b683f')}
- for(let i=0;i<260;i++){const x=lerp(-12.5,2,r()),z=lerp(-12,13,r());if(inPoly(W1,x,z)||inTM(x,z,.4)||(z>-5.4&&z<1.4&&x>-8.8&&x<2)||Math.hypot(x+4.9,z+6.8)<1)continue;bush(b,x,cityY(x,z)-.02,z,.18+r()*.12,'#6f7646')}
+ const r=rng(11);for(let i=0;i<1500;i++){const x=lerp(2.4,12.6,r()),z=lerp(-12,12,r());if(noise(x*.9,z*.9)<.36||Math.hypot(x-4.35,z+1.6)<.45||Math.hypot(x-9,z-.6)<.6||Math.hypot(x-6.1,z-.5)<.6||cityRoadD(x,z)<.3)continue;if(segD(KID,x,z)[0]<.45||r()>.62)continue;bush(b,x,cityY(x,z)-.02,z,.2+r()*.13,r()>.35?'#6d7848':'#5b683f')}
+ for(let i=0;i<300;i++){const x=lerp(-14.5,2,r()),z=lerp(-12,13,r());if(inPoly(W1,x,z)||pools(x,z)||cityRoadD(x,z)<.3||Math.hypot(x+9.85,z-6.4)<1||cityLineD(W3,x,z)<.3||Math.hypot(x-.25,z-11.75)<.4||inTM(x,z,.4)||(z>-5.4&&z<1.4&&x>-8.8&&x<2)||Math.hypot(x+4.9,z+6.8)<1)continue;bush(b,x,cityY(x,z)-.02,z,.18+r()*.12,'#6f7646')}
  {const y=cityY(4.35,-1.6);for(let i=0;i<10;i++){const a=i/10*6.283;b.box(4.35+Math.cos(a)*.55,y-.15,-1.6+Math.sin(a)*.55,.3,.22,.06,'#a98d62')}for(let i=0;i<6;i++){const a=i*1.05+.4;bush(b,4.35+Math.cos(a)*.36,cityY(4.35+Math.cos(a)*.36,-1.6+Math.sin(a)*.36),-1.6+Math.sin(a)*.36,.3,'#66713f')}}
  return b}
 function buildTemple(){const b=new Build(),y=TMY,W='#f2e9d4',C='#e6d5ad',G='#d39a35';
@@ -90,7 +118,7 @@ function buildTemple(){const b=new Build(),y=TMY,W='#f2e9d4',C='#e6d5ad',G='#d39
  // Antonia fortress
  const a=TMY;b.box(-1.15,a-.6,-2.95,1.0,1.1,.75,'#c3a570');for(const[p,q,h]of[[-1.62,-3.3,.85],[-.68,-3.3,.85],[-1.62,-2.6,.85],[-.68,-2.6,1.05]])b.box(p,a-.6,q,.25,h+.6,.25,'#cdb07c'),b.box(p,a+h,q,.29,.05,.29,'#d8be8c');return b}
 function buildRuin(){const b=new Build(),r=rng(4);for(let i=0;i<330;i++){const x=(r()-.5)*2.7,z=(r()-.5)*4.6,s=.05+r()*.13;b.at(x,TMY-.02,z,()=>b.box(0,0,0,s*1.5,s,s,r()>.3?'#a08c6c':'#5c4a3a'),r()*6,1,(r()-.5)*.9,(r()-.5)*.9)}for(let i=0;i<9;i++)b.cyl(-1.3+r()*2.6,TMY,(r()-.5)*4.4,.035,.08+r()*.16,'#cbbd9d',{seg:6});b.box(-.45,TMY,-.15,.7,.12,.6,'#7d6a52');b.box(-1.15,TMY-.6,-2.95,.9,.75,.7,'#8f7a58');return b}
-function buildWall3(){const b=new Build();wall(b,W3,.34);houses(b,[...W3,[-1.5,-2.9],[-2.6,-3.3],[-4.1,-2.9],[-4.6,-1],[-5,1.35]],500,9,pools);return b}
+function buildWall3(){const b=new Build();wall(b,W3,.34);houses(b,[...W3,[-1.5,-2.5],...W2.slice(1,-1).reverse()],1250,9,cityKeep);return b}
 function buildCrosses(){const b=new Build();[[-.24,0,.55],[0,-.04,.72],[.24,0,.55]].forEach(([x,z,h])=>{b.box(x,-.1,z,.045,h+.1,.045,'#4a2f1d');b.box(x,h*.72,z,h*.5,.045,.045,'#4a2f1d')});return b}
 // playing-piece sized figures
 function piece(o,n=1){const b=new Build();b.cyl(0,0,0,.34+.12*(n>1),.07,'#6d4a2e',{seg:18});b.cyl(0,.07,0,.3+.12*(n>1),.03,'#8a6240',{seg:18});if(n===1)person(b,0,.1,0,0,o);else o.forEach((q,i)=>person(b,(i-1)*.27,.1,i===1?.1:-.1,0,q));return b}
