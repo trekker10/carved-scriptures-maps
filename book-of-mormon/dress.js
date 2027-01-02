@@ -1,7 +1,7 @@
 const PLASTERW='#e8dab6',REDP='#a4472f',THATCH='#a98a4a',JADE='#4f8673';
 // Nephite dress: a carved person with woven hems, a jade collar, a headband and, for a few, feathers.
 // extra options: band (headband and hem colour), collar, feathers (number), fc (feather colours), plain (none of these)
-function nephite(b,x,y,z,ry,o={}){person(b,x,y,z,ry,o);if(o.plain)return;const P=POSE[o.pose||'stand'],lean=o.lean||0,side=o.side||0,h0=P.R[2][0],dz=q=>lean*Math.max(0,q-h0),dx=q=>side*Math.max(0,q-h0);
+function nephite(b,x,y,z,ry,o={}){person(b,x,y,z,ry,o);if(o.plain||isKid(o))return;const P=POSE[o.pose||'stand'],lean=o.lean||0,side=o.side||0,h0=P.R[2][0],dz=q=>lean*Math.max(0,q-h0),dx=q=>side*Math.max(0,q-h0);
  b.at(x,y,z,()=>{const rg=(h,g,k=0)=>{let i=1;while(i<P.R.length-1&&P.R[i][0]<h)i++;const a=P.R[i-1],c=P.R[i],t=clamp((h-a[0])/(c[0]-a[0]),0,1);return{y:h,rx:lerp(a[1],c[1],t)+g,rz:lerp(a[2],c[2],t)+g,x:dx(h),z:lerp(a[3],c[3],t)+dz(h),f:k}};
   if(o.band){const u=P.R[1][0];b.loft([rg(u-.03,.012,.12),rg(u+.045,.012,.115)],o.band,{seg:22,nf:7,cap:false,j:.03})}
   if(o.collar){const t=P.R[5][0];b.loft([rg(t-.035,.03),rg(t+.035,.028),rg(t+.085,.02)],o.collar,{seg:18,fold:.03,nf:9,cap:false})}

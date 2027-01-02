@@ -30,7 +30,7 @@ SCENES['lehis-dream-of-the-tree-of-life']=()=>{const b=new Build(),R=9.4;sceneBa
  eat(1.5,-2.45,.1,{robe:'#8a6b5a',veil:'#cbb98e',beard:false,hair:'#3a281c',skin:SKINS[3],s:.99,R:[-.1,1.36,.26],L:[.12,1.3,.26],nod:-.3},[0,1.44,.3]);
  // and two children
  eat(5.85,-.75,.3,{robe:'#c9a45a',hair:'#33241a',beard:false,skin:SKINS[1],s:.64,R:[-.2,1.62,.36],L:[.24,1.5,.34],nod:-.42});
- eat(4.1,-.05,-.1,{robe:'#6f8290',hair:'#2e2119',beard:false,skin:SKINS[4],s:.58,R:[-.1,1.34,.28],L:[.1,1.34,.28],nod:-.3},[0,1.42,.34]);
+ eat(4.1,-.05,-.1,{robe:'#6f8290',hair:'#2e2119',beard:false,skin:SKINS[4],s:.58,R:[-.1,1.34,.34],L:[.1,1.34,.34],nod:-.2},[0,1.06,.42]);
  // Laman and Lemuel, who would not come
  P(.95,-3.7,-2.5,{robe:'#7a4a38',mantle:'#4a4038',hair:'#2e2119',skin:'#b07f58',R:[-.1,1.12,.2],L:[.1,1.16,.22],nod:.12});P(1.7,-4.3,-2.8,{robe:'#58624a',mantle:'#6d5138',hair:'#33241a',skin:'#9c6b45',R:[-.34,1.2,.3],L:[.2,.95,.1]});
  // those who hold to the rod, and those who lose their way
