@@ -2,12 +2,12 @@
 // In the same order as the buttons, without "Whole scene".
 const NOTES={
 annunciation:[['Mary, the mother of Jesus','A young woman of Nazareth, promised in marriage to Joseph. God chose her to be the mother of His Son, and she answered, “Be it unto me according to thy word.”','Luke 1:27, 38'],
-['Gabriel, an angel of God','God sent him to tell Mary she would have a son named Jesus. Months earlier he had told Zacharias about the birth of John the Baptist.','Luke 1:19, 26–31'],
-['A weaver’s loom','A guess at everyday life in Nazareth. Luke doesn’t say what Mary was doing when the angel came.','']],
+['Gabriel, an angel of God','God sent him to tell Mary she would have a son named Jesus. Months earlier he had told Zacharias about the birth of John the Baptist.','Luke 1:19, 26–31']],
 twelve:[['Jesus, twelve years old','He stayed behind in the temple, listening to the teachers and asking questions. He told Mary and Joseph He must be about His Father’s business.','Luke 2:42–49'],
 ['The teachers','Men who taught the law in the temple. Everyone who heard Jesus was astonished at His understanding and answers.','Luke 2:46–47'],
 ['Mary and Joseph','They had started home, thinking Jesus was with their group. They searched for Him and found Him after three days.','Luke 2:43–46']],
 baptism:[['Jesus Christ','He had no sins to wash away. He was baptized to fulfil all righteousness and show us the way.','Matthew 3:15; 2 Nephi 31:5–9'],
+['John the Baptist','The son of Zacharias and Elisabeth, and a relative of Jesus. God sent him to prepare the way for the Savior. An angel ordained John when he was eight days old, so he had the priesthood authority to baptize. That is why Jesus came from Galilee to be baptized by him, “to fulfil all righteousness.”','Luke 1:13–17, 36; Doctrine and Covenants 84:26–28; Matthew 3:13–15'],
 ['The sign of the dove','The Holy Ghost descended upon Jesus like a dove, and the Father’s voice came from heaven: “This is my beloved Son, in whom I am well pleased.”','Matthew 3:16–17'],
 ['The people','Many came from Jerusalem and all Judæa to hear John the Baptist, confess their sins and be baptized in the Jordan.','Matthew 3:5–6']],
 bethesda:[['Jesus, the Healer','He saw a man who had been unable to walk for years and asked, “Wilt thou be made whole?”','John 5:6'],

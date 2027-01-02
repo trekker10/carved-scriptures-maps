@@ -39,6 +39,25 @@ function person(b,x,y,z,ry,o={}){
   },o.turn||0,1,o.nod||0,o.tilt||0);
   if(o.pose==='sit'&&o.knees)b.ball(0,.24,.42,.2,.25,.16,o.robe,{seg:10,rows:6});
  },ry,o.s||1,o.rx||0,o.rz||0)}
+/* A child, carved as a child and not as a small grown-up: a big round head, a short body and short limbs.
+   Stands .96 tall at h 1. Sitting, y is the seat. o: robe, sash, hair, long, pose (stand, sit, kneel), R/L (hands), nod, turn, tilt, lean */
+function child(b,x,y,z,ry,o={}){const K=o.skin||SKIN,rb=o.robe||'#c9a46a',hr=o.hair||'#4a3020',p=o.pose||'stand',Y=p==='stand'?.2:p==='kneel'?.0:-.03;
+ b.at(x,y,z,()=>{
+  if(p==='stand')for(const g of[-1,1]){b.tube([[g*.065,.3,0],[g*.07,.16,.005],[g*.07,.05,0]],[.06,.05,.042],K,{seg:8});b.ball(g*.075,.032,.035,.045,.036,.08,K,{seg:8,rows:5})}
+  else if(p==='sit')for(const g of[-1,1]){b.tube([[g*.06,.06,.04],[g*.085,.075,.17],[g*.09,.05,.235]],[.085,.08,.068],rb,{seg:8});b.tube([[g*.09,.05,.225],[g*.09,-.07,.25],[g*.085,-.15,.245]],[.05,.046,.038],K,{seg:8});b.ball(g*.088,-.18,.285,.042,.034,.07,K,{seg:8,rows:5})}
+  else{b.ball(0,.06,-.13,.155,.085,.2,rb,{seg:12,rows:6});for(const g of[-1,1])b.ball(g*.07,.04,-.33,.042,.036,.075,K,{seg:8,rows:5})}
+  b.at(0,Y,0,()=>{b.loft([{y:0,rx:p==='stand'?.175:.165,rz:p==='stand'?.155:.15,f:.06},{y:.1,rx:.168,rz:.148,f:.04},{y:.22,rx:.15,rz:.132},{y:.33,rx:.135,rz:.11},{y:.4,rx:.1,rz:.085},{y:.43,rx:.05,rz:.05}],rb,{seg:16,nf:7});
+   b.loft([{y:.165,rx:.166,rz:.147},{y:.2,rx:.163,rz:.143}],o.sash||'#7a5234',{seg:14});
+   for(const[k,g]of[['R',-1],['L',1]]){const H=o[k]||[g*.19,.1,.1],S=[g*.115,.345,0],E=V.add(V.mix(S,H,.5),[g*.035,-.03,-.02]);b.tube([S,E,V.mix(E,H,.72)],[.058,.058,.056],rb,{seg:8});b.ball(...H,.037,.038,.04,K,{seg:8,rows:5})}
+   b.at(0,.545,.015,()=>{b.ball(0,0,0,.126,.14,.13,K,{seg:14,rows:9,j:.02});for(const g of[-1,1])b.ball(g*.13,-.01,.0,.018,.03,.022,K,{seg:7,rows:5,j:0});b.ball(0,-.022,.132,.016,.016,.016,K,{seg:7,rows:5,j:0});
+    b.loft([{y:.035,rx:.136,rz:.139,z:-.008},{y:.085,rx:.126,rz:.13,z:-.008},{y:.13,rx:.088,rz:.092,z:-.01},{y:.157,rx:.03,rz:.03,z:-.01}],hr,{seg:14,fold:.05,nf:7});
+    b.loft([...(o.long?[{y:-.2,rx:.12,rz:.09,z:-.04}]:[]),{y:-.095,rx:.112,rz:.112,z:-.03},{y:-.03,rx:.133,rz:.134,z:-.014},{y:.05,rx:.136,rz:.139,z:-.008}],hr,{seg:16,t0:1.5,t1:4.78,cap:false,fold:.04,nf:9});
+    b.loft([{y:.052,rx:.122,rz:.139,z:.0},{y:.09,rx:.122,rz:.136,z:-.002}],hr,{seg:14,fold:.07,nf:9});
+   },o.turn||0,1,o.nod||0,o.tilt||0)},0,1,o.lean||0)},ry,o.h||1)}
+// a halter on a donkey, and the rope from it to the hand that leads. U is where the donkey stands [x,z,turn], H the walker's [x,z,turn,size], hand his hand
+function halter(b,U,H,hand){b.at(0,0,0,()=>{const c='#8a5f35',N=[0,1.31,1.175],P=(a,q)=>[Math.cos(a)*q,N[1]+Math.sin(a)*q*.81,N[2]+Math.sin(a)*q*.58];b.tube(Array.from({length:13},(_,i)=>P(i/12*6.283,.116)),Array(13).fill(.016),c,{seg:5});for(const g of[-1,1])b.tube([[g*.116,N[1],N[2]],[g*.128,1.44,1.02],[g*.118,1.56,.88],[0,1.605,.845]],[.014,.014,.014,.014],c,{seg:5})},0,1.02);
+ if(!H){b.tube([[0,1.235,1.14],[.1,1.02,1.0],[.2,.98,.78],[.19,1.12,.55],[.12,1.2,.37]],[.017,.017,.017,.017,.017],'#c9ab74',{seg:6});return}const[hx,hy,hz]=hand.map(v=>v*H[3]),wx=H[0]+hx*Math.cos(H[2])+hz*Math.sin(H[2])-U[0],wz=H[1]-hx*Math.sin(H[2])+hz*Math.cos(H[2])-U[1],e=[wx*Math.cos(U[2])-wz*Math.sin(U[2]),hy,wx*Math.sin(U[2])+wz*Math.cos(U[2])],s=[0,1.235,1.14],m=V.mix(s,e,.5);
+ b.tube([s,V.add(V.mix(s,e,.25),[0,-.1,0]),V.add(m,[0,-.14,0]),V.add(V.mix(s,e,.75),[0,-.08,0]),e,V.add(e,[0,-.16,.02]),V.add(e,[.02,-.34,.0])],[.017,.017,.017,.017,.02,.016,.014],'#c9ab74',{seg:6})}
 const CHRIST={robe:'#e9dcc0',mantle:'#8c3027',hair:'#4b3020',long:true};
 function boxPerson(b,x,y,z,ry,o){person(b,x,y,z,ry,o)}
 
