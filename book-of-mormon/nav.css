@@ -1,0 +1,55 @@
+/* The navigation both maps share (see nav.js). Loaded after the page's own styles.
+   body.sheet  phones and upright tablets: the box and its buttons run along the bottom
+   body.side   computers, tablets and phones on their side: they join into one panel on the left
+   body.phone  a sheet on a narrow screen      body.over  the open timeline lies over the picture instead of pushing it up
+   body.tl     the timeline is open */
+svg.ph{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* top */
+#top{isolation:isolate}#top:before{content:"";position:absolute;inset:-14px -16px auto;height:112px;background:linear-gradient(#1d2117c0,#1d211700);z-index:-1;pointer-events:none}#top h1{text-shadow:0 1px 3px #000a,0 2px 14px #000c}
+#top.sc{flex-direction:row;align-items:center}#top.sc #lev{display:flex;margin-left:auto}#top.sc #lev button:not(#b-all,#b-week){display:none}
+#b-back{order:-1}#top #b-back{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 10px;border:0;border-radius:22px;background:#1d2117db;font-size:17px}
+#top #look{position:static;padding:0;border:0;background:none}#top #look button{min-width:44px;min-height:44px;padding:0 14px 0 10px;border-radius:22px;background:#1d2117db;color:var(--ink)}#top #look button[aria-pressed=false]{display:none}#top #look button span{display:inline}
+/* the button row: always there */
+#dock{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;height:76px;padding:0 12px;background:#272c1f}
+#dock:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(#272c1f00,#272c1f);pointer-events:none}#dock.alone:before{display:none}#dock.alone{box-shadow:0 -6px 24px #0005}
+#dock button{flex:none;height:54px;border-radius:12px}#dock .ar{display:grid;place-items:center;width:50px;padding:0}
+#dock #d-go{flex:1;background:var(--gilt);border-color:var(--gilt);color:#23281a;font-size:19px;line-height:1.12;padding:0 10px}#dock #d-go:hover{background:#f0c266}#d-go b{font-weight:700;white-space:nowrap}#d-go span{font-weight:400}#d-go.two span{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dock #d-show{display:none;flex:1;align-items:center;gap:8px;border:0;padding:0 2px;text-align:left}#d-show b{font:400 19px/1.1 "IM Fell English",Georgia,serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#d-show small{display:block;font-size:15px;line-height:1.2;color:var(--soft)}
+#dock.alone #d-show{display:flex}#dock.alone #d-go{flex:none;min-width:84px;padding:0 14px}#dock.alone #d-go span{display:none}#dock.alone .ar{width:46px}
+/* the box: sits on the button row */
+#card,#card.staged{background:#272c1f;padding:0 18px 26px;gap:10px;box-shadow:0 -6px 24px #0005}#card.gone{display:none}
+#card header{margin:0 -18px;padding:8px 10px 0 18px;align-items:center;order:-1}#card .go:not([data-go=city]),#card #stg .kind{display:none}body.sheet #card>button[data-go=back]{display:none}
+#card header #fold{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;height:44px;padding:0 8px;margin:0;border:0;color:var(--soft);font-size:16px}#card header #fold:hover{color:var(--ink)}
+#card h2{font-size:25px}#card.staged :is(.m,.cfm){display:block;order:9}#card.staged h2{font:400 16px/1.25 "Alegreya Sans",sans-serif;color:var(--soft)}#card.staged #stg h3{font-size:28px;margin-top:-12px}#card.staged #stg+#views{margin-top:4px!important}
+/* the timeline: a strip that opens into a panel */
+#strip{display:flex;align-items:center;gap:12px;width:100%;height:48px;min-height:48px;padding:0 16px 0 18px;border:0;border-top:1px solid #434934;border-radius:0;font-size:16px;color:var(--soft);background:#1d2117}#strip:hover{color:var(--ink)}#strip i{flex:1;display:flex;gap:3px}#strip i u{height:4px;background:var(--line)}#strip i u.on{background:var(--gilt)}#strip>span{white-space:nowrap}#strip>span:first-child,#strip>b{color:var(--ink)}#strip>b{font:400 18px/1 "IM Fell English",Georgia,serif;white-space:nowrap}
+body:not(.tl) #bar{display:block;padding:0;background:#1d2117}body:not(.tl) #bar>:not(#strip){display:none}body.tl #strip{display:none}
+#tl-shut{color:var(--soft);border:0}#tl-era,#tl-all,#tl-open{display:none}#prev,#next{display:flex;align-items:center;gap:8px;line-height:1.15;font-size:16px;text-align:left}#next{justify-content:flex-end;text-align:right}
+/* open, pushing the picture up (computers and tablets on their side) */
+body:not(.over).tl #bar{grid-template-columns:minmax(150px,210px) minmax(0,1fr) auto minmax(150px,210px);gap:4px 16px;padding:8px 16px 12px;animation:none}
+body:not(.over).tl #now{display:flex;flex-direction:row;gap:18px;align-items:baseline;grid-column:1/3}body:not(.over).tl .pn{display:contents}body:not(.over).tl #play{grid-column:3;grid-row:1;min-width:76px}body:not(.over).tl #tl-shut{display:flex;align-items:center;justify-content:flex-end;gap:8px;grid-column:4;grid-row:1;padding:0 4px}
+body:not(.over).tl #prev{grid-column:1;grid-row:2/4;min-height:58px}body:not(.over).tl #next{grid-column:4;grid-row:2/4;min-height:58px}body:not(.over).tl :is(#t,#eras){grid-column:2/4}
+/* open, over the picture (phones and upright tablets) */
+body.over{grid-template-rows:minmax(0,1fr) 48px}body.over #bar{position:absolute;left:0;right:0;bottom:0}
+body.over.tl :is(#card,#dock){display:none}
+body.over.tl #bar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 10px;padding:16px max(14px,50% - 330px) 14px;background:#272c1f;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0005;animation:tl .2s ease-out;max-height:calc(var(--seen,100dvh) - 8px);overflow:auto}@keyframes tl{from{transform:translateY(60px)}}
+body.over.tl #now{display:flex;flex-direction:column;align-items:stretch;grid-column:1/-1;padding:0 46px 0 4px;gap:5px}body.over.tl #now b{font-size:25px;white-space:normal}body.over.tl #now span{font-size:16px}
+body.over #tl-shut{display:grid;place-items:center;position:absolute;top:10px;right:max(8px,50% - 336px);width:44px;height:44px;padding:0}body.over #tl-shut span{display:none}
+body.over.tl #eras{display:flex;grid-column:1/-1;grid-row:2;align-self:center;height:6px;margin:8px 4px 0;pointer-events:none}body.over.tl #eras button{min-width:0!important;min-height:6px;height:6px;padding:0;border:0;background:var(--line);font-size:0}body.over.tl #eras button[aria-current=true]{background:var(--gilt)}
+body.over.tl #t{display:block;grid-column:1/-1;grid-row:2;height:44px;margin:8px 0 0;position:relative;z-index:1}body.over #t::-webkit-slider-runnable-track{background:none}body.over #t::-moz-range-track{background:none}body.over #t::-webkit-slider-thumb{width:32px;height:32px;margin-top:-13px;border:5px solid #272c1f}
+body.over.tl #tl-era{display:flex;justify-content:space-between;grid-column:1/-1;margin:0 4px 12px;font-size:16px;color:var(--soft)}#tl-era b{font-weight:500;color:var(--ink)}
+body.over.tl .pn{display:contents}body.over.tl .pn button{min-height:54px;border-radius:12px}body.over.tl :is(#prev,#next){grid-column:span 6;grid-row:4;padding:6px 10px}
+body.over.tl :is(#play,#tl-all,#tl-open){display:block;grid-row:5;padding:0 4px;min-height:54px;border-radius:12px;margin-top:10px}body.over.tl #play{grid-column:span 3}body.over.tl #tl-all{grid-column:span 4}body.over.tl #tl-open{grid-column:span 5;background:var(--gilt);border-color:var(--gilt);color:#23281a;font-weight:700;font-size:18px}
+/* along the bottom */
+body.sheet #dock{left:0;right:0;bottom:0;padding:0 max(12px,50% - 330px)}body.sheet #dock.alone{border-radius:18px 18px 0 0}
+body.sheet #card{left:0;right:0;width:auto;bottom:76px;max-height:min(44%,330px);border-radius:18px 18px 0 0;padding-inline:max(18px,50% - 324px)}body.sheet #card header{margin-inline:0;padding-inline:0}
+body.phone #card:not(.staged) h2{font-size:24px}body.phone #card #views{margin:0 -18px;padding:2px 18px}
+body.phone #top{top:10px;left:12px;right:12px}body.phone #top:before{inset:-10px -12px auto}body.phone #top.sc:before{display:none}body.phone #top.sc h1,body.phone #top.sc #b-all{display:none}
+body.phone #look button{padding:0 10px}body.phone #top #look:not(.say) button span{display:none}
+body.phone #top:not(.sc) #lev{flex-wrap:nowrap;gap:5px;max-width:100%;overflow-x:auto;scrollbar-width:none}body.phone #lev button{flex:none;padding:0 9px;font-size:15px;white-space:nowrap}body.phone #top:not(.sc) #b-all{position:absolute;right:0;top:0}body.phone #ttl p{font-size:14px;max-width:250px;line-height:1.25}body.phone #top:not(.sc) #ttl{min-height:42px}
+body.phone #top:not(.sc) :is(#b-week,#b-book) svg{display:none}body.phone #top.sc #b-week{min-height:44px;width:44px;padding:0;justify-content:center;border:0;border-radius:22px;font-size:0;background:#1d2117db}
+body.phone #week{left:0;right:0;bottom:0;width:auto;height:auto;max-height:58%;border-radius:18px 18px 0 0;z-index:3}body.sheet:not(.phone) #week{top:74px;bottom:auto;max-height:55%}
+/* on the left */
+body.side #card,body.side #dock{left:16px;right:auto;width:var(--side,380px)}body.side #dock{bottom:16px;border-radius:0 0 14px 14px}body.side #card{bottom:92px;border-radius:14px 14px 0 0;max-height:min(calc(100% - 92px - 92px),470px)}
+body.side #dock.alone{width:auto;min-width:var(--side,380px);max-width:470px;border-radius:14px}body.side.short{--side:330px}body.side.short #card{max-height:calc(100% - 92px - 62px)}body.side.short #dock{bottom:10px}body.side.short #card{bottom:86px}body.side.short #ttl p{display:none}
+@media(max-width:1300px){body:not(.over).tl #eras button{font-size:0;overflow:visible}body:not(.over).tl #eras button[aria-current=true]{font-size:14px;white-space:nowrap}body:not(.over).tl #eras button:nth-last-child(-n+2){justify-content:flex-end}}
