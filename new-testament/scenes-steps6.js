@@ -1,11 +1,14 @@
 // The woman at the well, the triumphal entry, the Last Supper, Thomas and Pentecost, told in stages.
 
 /* 1 "Give me to drink", 2 living water, 3 "I ... am he", 4 "Come, see a man" */
-SCENES['woman-at-the-well']=()=>{const S=setWell(),{gy}=S,T=troupe(),W={robe:'#8a4a3a',mantle:'#c9973f',veil:'#c9b893',hair:'#3a281c',beard:false},lap=b=>b.loft([{y:-.32,rx:.27,rz:.19,z:.5},{y:.1,rx:.29,rz:.22,z:.45},{y:.42,rx:.3,rz:.24,z:.36}],CHRIST.robe,{seg:16,fold:.09,nf:7});
- T.k('Jask',{...CHRIST,pose:'sit',R:[-.18,.44,.42],L:[.3,.85,.46],nod:.02,turn:.25},1.14,lap);T.k('Jgive',{...CHRIST,pose:'sit',R:[-.3,.9,.44],L:[.34,.72,.46],nod:0,turn:.2},1.14,lap);T.k('Jam',{...CHRIST,pose:'sit',R:[-.04,.62,.26],L:[.3,.8,.46],nod:0,turn:.2},1.14,lap);T.k('Jstand',{...CHRIST,nod:.04,R:[-.38,1.1,.4],L:[.4,1.12,.38]},1.16);
+SCENES['woman-at-the-well']=()=>{const S=setWell(),{gy}=S,T=troupe(),W={robe:'#8a4a3a',mantle:'#c9973f',veil:'#c9b893',hair:'#3a281c',beard:false},
+ // His legs hang over the outside of the well: two knees under the robe, the cloth falling from them, and His feet on the ground
+ lap=b=>{for(const g of[-1,1]){b.tube([[g*.11,.15,.06],[g*.135,.17,.3],[g*.145,.15,.5],[g*.145,.02,.56],[g*.14,-.4,.54]],[.15,.145,.13,.12,.11],CHRIST.robe,{seg:10});b.ball(g*.13,-.55,.63,.06,.045,.13,SKIN,{seg:8,rows:5})}
+  b.loft([{y:-.48,rx:.265,rz:.135,z:.53},{y:-.15,rx:.25,rz:.125,z:.53},{y:.08,rx:.235,rz:.11,z:.5},{y:.2,rx:.19,rz:.08,z:.44},{y:.235,rx:.1,rz:.04,z:.4}],CHRIST.robe,{seg:18,fold:.07,nf:6});b.loft([{y:.0,rx:.24,rz:.2,z:.26},{y:.2,rx:.2,rz:.19,z:.26},{y:.25,rx:.1,rz:.12,z:.26}],CHRIST.robe,{seg:14})};
+ T.k('Jask',{...CHRIST,pose:'sit',R:[-.15,.36,.42],L:[.52,.84,.4],nod:.02,turn:.7},1.14,lap);T.k('Jgive',{...CHRIST,pose:'sit',R:[-.2,.72,.44],L:[.54,.74,.38],nod:0,turn:.7},1.14,lap);T.k('Jam',{...CHRIST,pose:'sit',R:[-.04,.6,.26],L:[.54,.8,.36],nod:0,turn:.7},1.14,lap);T.k('Jstand',{...CHRIST,nod:.04,R:[-.38,1.1,.4],L:[.4,1.12,.38]},1.16);
  T.k('Wcome',{...W,nod:.02,R:[-.24,1.72,.06],L:[.2,1.0,.32]},1.05,b=>jar(b,-.27,1.42,-.02,.85));T.k('Wwonder',{...W,nod:.06,R:[-.1,1.2,.3],L:[.34,1.12,.4]},1.05);T.k('Wknow',{...W,pose:'kneel',nod:-.22,R:[-.05,.86,.28],L:[.22,.8,.42]},1.05);T.k('Wtell',{...W,nod:0,R:[-.3,1.1,.3],L:[.58,1.42,.3]},1.05);
  const pot=new Build(),city=new Build();jar(pot,.95,.02,1.55,1.05);[[2.7,-.55,-.95,1],[3.4,-1.2,-.9,4],[2.5,-1.6,-.7,7],[4.1,-.5,-1.15,2],[3.2,.35,-1.35,9],[4.3,-1.9,-.9,5],[3.6,-2.5,-.7,8]].forEach(([x,z,f,i],k)=>person(city,x,gy(x,z),z,f,k%3===2?woman(i,{nod:.02,R:[-.06,1.26,.28],L:[.12,1.05,.32]}):man(i,{s:k===3?.72:1.04,beard:k!==3,mantle:pick(CLOAK,i),nod:.02,R:k%2?[-.12,1.1,.32]:[-.32,1.35,.32],L:[.2,1.05,.32]})));
- const J=[-.72,.69,.62,.95],L=S.light,D=o=>({...L,...o}),a=(x,z,f,k,...m)=>[x,0,z,f,k,3,...m];
+ const J=[-.74,.69,.7,.5],L=S.light,D=o=>({...L,...o}),a=(x,z,f,k,...m)=>[x,0,z,f,k,3,...m];
  const units=[{P:[[...J,'Jask',0],[...J,'Jgive',0],[...J,'Jam',0],a(-.35,1.25,1.05,'Jstand')]},{P:[a(1.55,1.05,-1.5,'Wcome',[4.3,0,-1.0,-1.2]),a(1.2,1.05,-1.55,'Wwonder'),a(.9,1.25,-1.75,'Wknow'),a(1.75,.75,-.9,'Wtell',[4.6,0,-1.6,-1.1])]}];
  return{parts:[{b:S.b},{b:pot,only:[1,2,3]},{b:city,only:[3]},{b:S.back,only:[3],pose:[0,0,0,1].map(q=>[q?.6:0,0,q?-.9:0,0,0,0,1])}],units,kinds:T.K,sets:[0,0,0,1],gy:(x,z)=>gy(x,z)+.02,
   lights:[L,L,D({pt:[-.2,2.6,1.8],ptC:[.8,.68,.45]}),D({sun:[-.5,.7,.55],sunC:[1.4,1.12,.75]})],light:L,cam:{t:[0,1.3,-.6],yaw:-10,pitch:.22,dist:17.5}}};
